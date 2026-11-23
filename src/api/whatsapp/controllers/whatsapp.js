@@ -2593,6 +2593,13 @@ module.exports = {
                      console.error("❌ Error parseando acción de carrito de la IA:", parseErr.message);
                    }
                    messageToSave = aiResponse.replace(/\[ACTION:\s*create_cart\s*({.*})\]/gs, "").trim();
+                 } else {
+                   messageToSave = messageToSave.trim();
+                 }
+
+                 // Sello distintivo de IA al final de la respuesta conversacional de Kira
+                 if (messageToSave && !messageToSave.includes("_IA ✨_")) {
+                   messageToSave = `${messageToSave}\n\n_IA ✨_`;
                  }
 
                 if (parsedCart) {
@@ -3375,13 +3382,18 @@ module.exports = {
                 return;
               }
 
+              let metaMessageToSave = aiResponse.trim();
+              if (metaMessageToSave && !metaMessageToSave.includes("_IA ✨_")) {
+                metaMessageToSave = `${metaMessageToSave}\n\n_IA ✨_`;
+              }
+
               await axios.post(
                 `https://graph.facebook.com/v21.0/me/messages`,
 
                 {
                   recipient: { id: from },
 
-                  message: { text: aiResponse },
+                  message: { text: metaMessageToSave },
                 },
 
                 {
@@ -3395,7 +3407,7 @@ module.exports = {
                 data: {
                   sender: "Kira",
 
-                  message: aiResponse,
+                  message: metaMessageToSave,
 
                   timestamp: new Date(),
 
