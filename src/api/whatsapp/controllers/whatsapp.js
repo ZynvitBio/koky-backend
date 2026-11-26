@@ -908,6 +908,7 @@ module.exports = {
       flowScreenData.prefill_address = prefillAddress;
     }
 
+    const addressNotice = prefillAddress ? `\n📍 Dirección indicada: ${prefillAddress}` : "";
     const flowPayload = {
       messaging_product: "whatsapp",
       recipient_type: "individual",
@@ -919,7 +920,7 @@ module.exports = {
               text: "Confirmar Pedido"
             },
             body: {
-              text: `Detalles de tu compra:\n${listText}\nTotal: $${subtotal.toLocaleString('es-CO')} COP`
+              text: `Detalles de tu compra:\n${listText}\nTotal: $${subtotal.toLocaleString('es-CO')} COP${addressNotice}`
             },
             footer: {
               text: "Koky Food"
@@ -2505,21 +2506,19 @@ module.exports = {
                   const chatQuote = await quoteForChat(rawText, sharedLoc);
                   deliveryQuoteText = buildQuotePromptText(chatQuote, deliveryInfo?.formatted);
 
-                  // Si la cita fue de una dirección completa geocodificada (no solo barrio/localidad),
-                  // guardarla en kira_score para pre-llenar el formulario de entrega si el cliente compra.
-                  if (
-                    chatQuote &&
-                    chatQuote.type === "exact" &&
-                    chatQuote.source === "cabify" &&
-                    chatQuote.label &&
-                    DeliveryQuote.detectAddress(rawText)
-                  ) {
+                  // Si el mensaje contiene una dirección identificable (calle, carrera, número o geocodificada),
+                  // guardarla en kira_score para que el cliente no tenga que repetirla.
+                  const detectedAddr = DeliveryQuote.detectAddress(rawText);
+                  if (detectedAddr) {
+                    const addressToSave = (chatQuote && chatQuote.type === "exact" && chatQuote.label)
+                      ? chatQuote.label
+                      : rawText.trim();
                     user.kira_score = user.kira_score || {};
-                    user.kira_score.pending_address = chatQuote.label;
+                    user.kira_score.pending_address = addressToSave;
                     await strapi.entityService.update("plugin::users-permissions.user", user.id, {
                       data: { kira_score: user.kira_score }
                     });
-                    console.log(`📍 Dirección pre-llenada guardada para ${from}: "${chatQuote.label}"`);
+                    console.log(`📍 Dirección pre-llenada guardada para ${from}: "${addressToSave}"`);
                   }
                 } catch (qErr) {
                   console.error("⚠️ Error en cotización previa de Kira:", qErr.message);
