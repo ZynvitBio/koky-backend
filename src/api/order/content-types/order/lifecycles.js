@@ -56,6 +56,30 @@ module.exports = {
                 }
               });
 
+              // Si no existe por teléfono, verificar si ya existía una conversación previa por BSUID (Meta Click-to-WhatsApp)
+              if (!dbUser && existingOrder.customer_name) {
+                try {
+                  const bsuidUser = await strapi.db.query("plugin::users-permissions.user").findOne({
+                    where: {
+                      username: existingOrder.customer_name,
+                      whatsapp_id: { $startsWith: "CO." }
+                    },
+                    orderBy: { id: "desc" }
+                  });
+                  if (bsuidUser) {
+                    dbUser = await strapi.entityService.update("plugin::users-permissions.user", bsuidUser.id, {
+                      data: {
+                        whatsapp_id: targetId,
+                        social_id: bsuidUser.whatsapp_id
+                      }
+                    });
+                    strapi.log.info(`[Lifecycle Order] Unificado usuario BSUID ${bsuidUser.whatsapp_id} con teléfono real ${targetId}`);
+                  }
+                } catch (unifyErr) {
+                  strapi.log.error(`[Lifecycle Order] Error al unificar usuario BSUID: ${unifyErr.message}`);
+                }
+              }
+
               // Si el cliente no existe en la base de datos de chats, lo creamos
               if (!dbUser) {
                 try {

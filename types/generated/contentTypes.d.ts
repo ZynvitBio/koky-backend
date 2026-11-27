@@ -804,6 +804,7 @@ export interface ApiOrderOrder extends Struct.CollectionTypeSchema {
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
+    customer_email: Schema.Attribute.Email;
     customer_name: Schema.Attribute.String;
     delivery_date: Schema.Attribute.Date;
     delivery_window: Schema.Attribute.String;

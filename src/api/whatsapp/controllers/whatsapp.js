@@ -273,7 +273,7 @@ function buildWhatsappIdVariants(identifiers) {
 }
 
 async function findLatestOrderForUser(from, user) {
-  const filters = buildWhatsappIdVariants([from, user?.whatsapp_id]).map((variant) => ({
+  const filters = buildWhatsappIdVariants([from, user?.whatsapp_id, user?.social_id]).map((variant) => ({
     whatsapp_id: variant
   }));
   if (user?.id) filters.push({ users_permissions_users: { id: user.id } });
@@ -319,8 +319,30 @@ async function getOrderContextForUser(from, user) {
     const dateStr = lastOrder.createdAt ? new Date(lastOrder.createdAt).toLocaleDateString('es-CO') : '';
     const courierStr = lastOrder.cabify_parcel_id ? 'Cabify Express' : 'Envíos Domicilio (Yango / Mensajero)';
 
+    // Formatear la fecha de entrega real programada de esta orden
+    let deliveryDateStr = 'No especificada';
+    if (lastOrder.delivery_date) {
+      try {
+        const dParts = String(lastOrder.delivery_date).split('T')[0].split('-');
+        if (dParts.length === 3) {
+          const year = parseInt(dParts[0], 10);
+          const month = parseInt(dParts[1], 10) - 1;
+          const day = parseInt(dParts[2], 10);
+          const dObj = new Date(year, month, day);
+          const daysOfWeek = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+          const monthsOfYear = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+          deliveryDateStr = `${daysOfWeek[dObj.getDay()]} ${day} de ${monthsOfYear[month]}`;
+        } else {
+          deliveryDateStr = String(lastOrder.delivery_date);
+        }
+      } catch (dErr) {
+        deliveryDateStr = String(lastOrder.delivery_date);
+      }
+    }
+
     return `Última Orden #${lastOrder.id}:
 - Fecha de Creación: ${dateStr}
+- Fecha de Entrega Programada: ${deliveryDateStr}
 - Estado del Pedido: ${statusStr}${notesStr}
 - Estado del Pago: ${paymentStr}
 - Método de Pago: ${lastOrder.payment_method || 'No especificado'}
@@ -738,7 +760,7 @@ module.exports = {
 
     let user = await strapi.db.query("plugin::users-permissions.user").findOne({
       where: {
-        $or: [{ email: virtualEmail }, { whatsapp_id: identifier }],
+        $or: [{ email: virtualEmail }, { whatsapp_id: identifier }, { social_id: identifier }],
       },
     });
 

@@ -121,5 +121,52 @@ module.exports = {
         strapi.log.error('❌ Error seeding FAQs:', err.message);
       }
     });
+
+    // 5. UNIFICAR USUARIOS DUPLICADOS DE WHATSAPP (BSUID + TELÉFONO REAL)
+    process.nextTick(async () => {
+      try {
+        const bsuidUsers = await strapi.db.query("plugin::users-permissions.user").findMany({
+          where: {
+            whatsapp_id: { $startsWith: "CO." }
+          }
+        });
+
+        if (bsuidUsers && bsuidUsers.length > 0) {
+          for (const bsuidU of bsuidUsers) {
+            if (!bsuidU.username) continue;
+            const candidates = await strapi.db.query("plugin::users-permissions.user").findMany({
+              where: {
+                id: { $ne: bsuidU.id },
+                username: bsuidU.username
+              }
+            });
+            const realPhoneUser = candidates.find(c => c.whatsapp_id && !c.whatsapp_id.startsWith("CO."));
+
+            if (realPhoneUser) {
+              strapi.log.info(`[Bootstrap Migration] Unificando BSUID ${bsuidU.id} (${bsuidU.username}) con usuario real ${realPhoneUser.id} (${realPhoneUser.whatsapp_id})...`);
+              
+              const oldChats = await strapi.db.query("api::chat.chat").findMany({
+                where: { users_permissions_user: bsuidU.id }
+              });
+              for (const chat of oldChats) {
+                await strapi.db.query("api::chat.chat").update({
+                  where: { id: chat.id },
+                  data: { users_permissions_user: realPhoneUser.id }
+                });
+              }
+
+              await strapi.entityService.update("plugin::users-permissions.user", realPhoneUser.id, {
+                data: { social_id: bsuidU.whatsapp_id }
+              });
+
+              await strapi.entityService.delete("plugin::users-permissions.user", bsuidU.id);
+              strapi.log.info(`[Bootstrap Migration] Unificación completada exitosamente para ${bsuidU.username}.`);
+            }
+          }
+        }
+      } catch (unifyErr) {
+        strapi.log.error('❌ Error unificando usuarios BSUID duplicados:', unifyErr.message);
+      }
+    });
   },
 };
