@@ -53,6 +53,31 @@ const processedMessageIds = new Set();
 // Set en memoria para deduplicar comentarios de Instagram y evitar respuestas múltiples
 const processedCommentIds = new Set();
 
+function sanitizeKiraCourtesy(text) {
+  if (!text || typeof text !== "string") return text;
+
+  // 1. Redundancia 'De nada, [Nombre]. ¡Con gusto!' o similar al inicio
+  text = text.replace(/^[¡!]?\s*de nada\s*[,.]?\s*([a-záéíóúñ\s]+)?[.!,]?\s*[\r\n]*\s*[¡!]?\s*con (?:mucho )?gusto[.!]?\s*/i, (match, name) => {
+    const cleanName = name ? name.trim().replace(/^[.,\s]+|[.,\s!]+$/g, "") : "";
+    return cleanName ? `¡Con gusto, ${cleanName}! ` : "¡Con gusto! ";
+  });
+
+  // 2. 'De nada, [Nombre]' al inicio
+  text = text.replace(/^[¡!]?\s*de nada\s*[,.]?\s*([a-záéíóúñ\s]+)[.!,]?\s*/i, (match, name) => {
+    const cleanName = name ? name.trim().replace(/^[.,\s]+|[.,\s!]+$/g, "") : "";
+    return cleanName ? `¡Con gusto, ${cleanName}! ` : "¡Con gusto! ";
+  });
+
+  // 3. 'De nada' suelto al inicio
+  text = text.replace(/^[¡!]?\s*de nada[.!,]?\s*/i, "¡Con gusto! ");
+
+  // 4. Limpiar cualquier 'de nada' residual dentro del texto
+  text = text.replace(/\bde nada\s*[,.]?\s*[¡!]?\s*con (?:mucho )?gusto\b/gi, "con gusto");
+  text = text.replace(/\bde nada\b/gi, "con gusto");
+
+  return text.trim();
+}
+
 // Utilidad unificada de zonas y cotizaciones de domicilio
 const DeliveryQuote = require("../../../utils/delivery-quote");
 const { resolveCheckoutDeliveryCost, quoteForChat, buildQuotePromptText,
@@ -2618,6 +2643,9 @@ module.exports = {
                    messageToSave = messageToSave.trim();
                  }
 
+                 // Limpiar cualquier 'de nada' o redundancia en agradecimientos
+                 messageToSave = sanitizeKiraCourtesy(messageToSave);
+
                  // Sello distintivo de IA al final de la respuesta conversacional de Kira
                  if (messageToSave && !messageToSave.includes("_IA ✨_")) {
                    messageToSave = `${messageToSave}\n\n_IA ✨_`;
@@ -3403,7 +3431,7 @@ module.exports = {
                 return;
               }
 
-              let metaMessageToSave = aiResponse.trim();
+              let metaMessageToSave = sanitizeKiraCourtesy(aiResponse.trim());
               if (metaMessageToSave && !metaMessageToSave.includes("_IA ✨_")) {
                 metaMessageToSave = `${metaMessageToSave}\n\n_IA ✨_`;
               }
