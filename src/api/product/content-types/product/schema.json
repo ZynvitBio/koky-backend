@@ -48,6 +48,12 @@
     "benefits": {
       "type": "text"
     },
+    "shelfLife": {
+      "type": "string"
+    },
+    "conservation": {
+      "type": "text"
+    },
     "sku": {
       "type": "string",
       "required": true,

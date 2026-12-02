@@ -168,5 +168,145 @@ module.exports = {
         strapi.log.error('❌ Error unificando usuarios BSUID duplicados:', unifyErr.message);
       }
     });
+
+    // 6. SINCRONIZAR FAQ DE CONSERVACIÓN Y REGLA #27 DE KIRA (SOLO TOFU SEMIDURO EN AGUA)
+    process.nextTick(async () => {
+      try {
+        const updatedConservationFaq = [
+          'Nuestro tofu es 100% artesanal, fresco y libre de conservantes artificiales. La forma de conservarlo en nevera depende de la variedad (el ÚNICO que se guarda sumergido en agua es el Tofu Semiduro):',
+          '- Tofu Semiduro: Mantenlo siempre refrigerado en un recipiente cerrado (tupper) sumergido en agua limpia, cambiando el agua cada 1 o 2 días. Dura hasta 6 días fresco. También se puede congelar hasta por 2 a 3 meses para obtener una textura más firme y esponjosa, ideal para absorber marinados y salsas.',
+          '- Tofu Firme, Tofú Firme Ahumado y Tofú Rollo Ahumado: Guárdalos refrigerados en un recipiente hermético o bolsa sellada, TOTALMENTE SECOS (nunca los sumerjas en agua para no alterar su sabor ni firmeza). Duran de 5 a 6 días en nevera y también se pueden congelar en porciones.',
+          '- Tofú Frito: Guárdalo refrigerado en un recipiente hermético seco (sin agua). Dura de 4 a 5 días en nevera y no se recomienda congelar; puedes calentarlo en airfryer o sartén para recuperar su textura crocante.',
+          '- Tofú Hoja: Guárdalo refrigerado en un recipiente hermético o bolsa sellada, en seco (sin agua). Dura de 5 a 6 días en nevera y sí se puede congelar.',
+          '- Nata de Soya (Yuba): Por ser deshidratada puede durar meses en nevera (mantener bien cerrada y seca).'
+        ].join('\n');
+
+        const conservationFaq = await strapi.documents('api::faq.faq').findFirst({
+          filters: { topic: 'Conservación y duración del tofu' },
+          status: 'published'
+        });
+
+        if (conservationFaq && conservationFaq.information && !conservationFaq.information.includes('TOTALMENTE SECO')) {
+          await strapi.documents('api::faq.faq').update({
+            documentId: conservationFaq.documentId,
+            data: { information: updatedConservationFaq }
+          });
+          await strapi.documents('api::faq.faq').publish({
+            documentId: conservationFaq.documentId
+          });
+          strapi.log.info('🌱 FAQ "Conservación y duración del tofu" actualizada con reglas exactas por producto.');
+        }
+
+        const updatedConservationRule = [
+          'Cuando un cliente pregunte cómo conservar el tofu, cuánto dura o si se puede congelar, explícale según el producto (el ÚNICO que se conserva sumergido en agua es el Tofu Semiduro):',
+          '1. TOFU SEMIDURO / BLANDO (Tofus blancos frescos):',
+          '- Conservación en nevera: En recipiente cerrado (tupper) SUMERGIDO EN AGUA LIMPIA, cambiando el agua cada 1 o 2 días. Dura hasta 6 días fresco.',
+          '- TIP DE CONGELACIÓN (¡Súper recomendado!):',
+          '  * Sí se puede congelar y dura hasta 2-3 meses.',
+          '  * ¡El cambio de textura es genial! Al congelarse y descongelarse, el agua crea microcavidades y el tofu adquiere una textura más firme, carnosa y esponjosa (tipo "pechuga/carne vegetal").',
+          '  * Gran ventaja: En esta textura absorbe marinados, salsas y especias como una esponja, haciéndolo ultra jugoso al dorarlo en sartén o airfryer.',
+          '2. TOFÚ FIRME, TOFÚ FIRME AHUMADO Y TOFÚ ROLLO AHUMADO:',
+          '- Conservación: Refrigerado en recipiente hermético o bolsa sellada, TOTALMENTE SECO (NUNCA sumergir en agua para no alterar el sabor ni la firmeza).',
+          '- Duración: 5 a 6 días en nevera. También se puede congelar en porciones.',
+          '3. TOFÚ FRITO:',
+          '- Conservación: Refrigerado en recipiente hermético SECO (sin agua). No se recomienda congelar.',
+          '- Tip: Calentar en airfryer o sartén para recuperar su textura crocante.',
+          '- Duración: 4 a 5 días en nevera.',
+          '4. TOFÚ HOJA:',
+          '- Conservación: Refrigerado en recipiente hermético o bolsa sellada, en SECO (sin agua).',
+          '- Duración: 5 a 6 días en nevera. Sí se puede congelar.',
+          '5. NATA DE SOYA (YUBA):',
+          '- Conservación: Por ser deshidratada puede durar meses en nevera (mantener bien cerrada y seca).',
+          '6. LECHE DE SOYA:',
+          '- Conservación: Siempre refrigerada. Duración: 4 a 5 días en nevera.',
+          '- Tip para alargar su vida útil: Hervirla y mezclarla en proporción 3 a 1 con agua, así se alarga de 4 a 5 días más refrigerada.'
+        ].join('\n');
+
+        const conservationRule = await strapi.documents('api::kira-rule.kira-rule').findFirst({
+          filters: { description: { $containsi: 'Instrucciones de conservación' } },
+          status: 'published'
+        });
+
+        if (conservationRule && conservationRule.instruction && /TOF[UÚ]\s+SECO/i.test(conservationRule.instruction)) {
+          await strapi.documents('api::kira-rule.kira-rule').update({
+            documentId: conservationRule.documentId,
+            data: { instruction: updatedConservationRule }
+          });
+          await strapi.documents('api::kira-rule.kira-rule').publish({
+            documentId: conservationRule.documentId
+          });
+          strapi.log.info('🌱 Regla de Kira de conservación actualizada (5 a 6 días, en seco).');
+        }
+      } catch (consErr) {
+        strapi.log.error('❌ Error sincronizando FAQ/Regla de conservación:', consErr.message);
+      }
+    });
+
+    // 7. POBLAR CAMPOS shelfLife Y conservation EN PRODUCTOS SI ESTÁN VACÍOS
+    process.nextTick(async () => {
+      try {
+        const productConservationDefaults = {
+          'tofu-semiduro-bogota': {
+            shelfLife: 'Hasta 6 días en nevera (en agua limpia) · Congelable (2 a 3 meses)',
+            conservation: 'Conservación en nevera (hasta 6 días): Guárdalo siempre refrigerado dentro de un recipiente cerrado (tupper) completamente sumergido en agua limpia, cambiando el agua cada 1 o 2 días. Es el único de nuestros tofus que se conserva sumergido en agua.\n\nTip de congelación: Puedes congelarlo hasta por 2 a 3 meses. Al descongelarse adquiere una textura más firme, carnosa y esponjosa, ideal para absorber marinados y salsas antes de dorarlo en sartén o airfryer.'
+          },
+          'tofu-firme-bogota': {
+            shelfLife: '5 a 6 días en nevera (en seco, sin agua) · Congelable en porciones',
+            conservation: 'Conservación en nevera (5 a 6 días): Guárdalo refrigerado en un recipiente hermético o bolsa bien sellada, totalmente seco. Nunca lo sumerjas en agua, ya que alteraría su textura prensada y su firmeza.\n\nCongelación: También puedes congelarlo en porciones bien selladas para extender su duración.'
+          },
+          'tofu-firme-ahumado-bogota': {
+            shelfLife: '5 a 6 días en nevera (en seco, sin agua) · Congelable en porciones',
+            conservation: 'Conservación en nevera (5 a 6 días): Guárdalo refrigerado en un recipiente hermético o bolsa sellada, totalmente seco. Nunca lo sumerjas en agua para no perder su sabor ahumado artesanal ni alterar su firmeza.\n\nCongelación: También se puede congelar en porciones bien selladas.'
+          },
+          'tofu-rollo-ahumado-bogota': {
+            shelfLife: '5 a 6 días en nevera (en seco, sin agua) · Congelable en porciones',
+            conservation: 'Conservación en nevera (5 a 6 días): Consérvalo refrigerado en un recipiente hermético o bolsa bien sellada, totalmente seco. Nunca lo sumerjas en agua para proteger su marinado de especias, su aroma ahumado y su textura firme.\n\nCongelación: Puedes cortarlo y congelarlo en porciones bien selladas.'
+          },
+          'tofu-frito-bogota': {
+            shelfLife: '4 a 5 días en nevera (en seco, sin agua) · No se recomienda congelar',
+            conservation: 'Conservación en nevera (4 a 5 días): Mantenlo refrigerado en un recipiente hermético seco (sin agua). No se recomienda congelar para preservar su textura original.\n\nTip de preparación: Antes de servir, caliéntalo unos minutos en la airfryer o en un sartén caliente para recuperar su textura dorada y crocante.'
+          },
+          'tofu-hoja-bogota': {
+            shelfLife: '5 a 6 días en nevera (en seco, sin agua) · Sí se puede congelar',
+            conservation: 'Conservación en nevera (5 a 6 días): Guárdalo refrigerado en un recipiente hermético o bolsa bien sellada, en seco (sin agua).\n\nCongelación: Sí se puede congelar bien sellado si deseas conservarlo por más tiempo.'
+          },
+          'nata-de-soya-yuba-bogota': {
+            shelfLife: 'Dura meses en nevera (producto deshidratado, mantener seco)',
+            conservation: 'Conservación en nevera (varios meses): Al ser un producto deshidratado, nuestra Nata de Soya (Yuba) puede durar meses en nevera. Mantenla siempre en su empaque o en un recipiente hermético bien cerrado, completamente seca y protegida de la humedad.'
+          },
+          'leche-de-soya-bogota': {
+            shelfLife: '4 a 5 días en nevera · Tip de hervido: +4 a 5 días adicionales',
+            conservation: 'Conservación en nevera (4 a 5 días): Debe mantenerse siempre refrigerada en su envase bien cerrado y consumirse en un plazo de 4 a 5 días. Agítala suavemente antes de servir.\n\nTip para alargar su vida útil (+4 a 5 días adicionales): Si deseas extender su duración, puedes hervirla y mezclarla en proporción 3 a 1 con agua (3 partes de leche de soya por 1 parte de agua). Una vez fría, refrigérala nuevamente bien tapada y te durará de 4 a 5 días más.'
+          }
+        };
+
+        for (const [slug, defaults] of Object.entries(productConservationDefaults)) {
+          try {
+            const product = await strapi.documents('api::product.product').findFirst({
+              filters: { slug },
+              status: 'published'
+            });
+
+            if (product && !product.shelfLife && !product.conservation) {
+              await strapi.documents('api::product.product').update({
+                documentId: product.documentId,
+                data: {
+                  shelfLife: defaults.shelfLife,
+                  conservation: defaults.conservation
+                }
+              });
+              await strapi.documents('api::product.product').publish({
+                documentId: product.documentId
+              });
+              strapi.log.info(`🌱 Campos de conservación inicializados para producto: ${product.name} (${slug})`);
+            }
+          } catch (prodErr) {
+            strapi.log.error(`❌ Error inicializando conservación de ${slug}:`, prodErr.message);
+          }
+        }
+      } catch (seedProdErr) {
+        strapi.log.error('❌ Error en inicialización de conservación de productos:', seedProdErr.message);
+      }
+    });
   },
 };
