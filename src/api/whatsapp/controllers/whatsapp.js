@@ -3591,23 +3591,92 @@ Devuelve ÚNICAMENTE el mensaje mejorado final. No incluyas explicaciones, no in
         }
       }
 
-      // 3. Buscar usuario si no viene explícito
+      // 3. Buscar (o crear) usuario en Omnicanal si no viene explícito
+      const rawTo = String(to).trim();
+      const isBSUIDTarget = /^[a-zA-Z]{2}\./.test(rawTo);
+      const digitsOnly = rawTo.replace(/\D/g, '');
+      let canonicalWhatsappId = isBSUIDTarget
+        ? rawTo
+        : (digitsOnly.length === 10 && digitsOnly.startsWith('3') ? `57${digitsOnly}` : (digitsOnly || rawTo));
+      const metaWaId = result?.contacts?.[0]?.wa_id ? String(result.contacts[0].wa_id).trim() : null;
+      if (metaWaId && !isBSUIDTarget) {
+        canonicalWhatsappId = metaWaId.replace(/\D/g, '') || canonicalWhatsappId;
+      }
+
       let targetUserId = userId;
       if (!targetUserId) {
-        const cleanPhone = String(to).replace(/\D/g, '');
-        const foundUsers = await strapi.entityService.findMany('plugin::users-permissions.user', {
-          filters: {
-            $or: [
-              { whatsapp_id: cleanPhone },
-              { whatsapp_id: to },
-              { email: { $containsi: cleanPhone } },
-              { username: cleanPhone }
-            ]
-          },
-          limit: 1
-        });
-        if (foundUsers && foundUsers.length > 0) {
-          targetUserId = foundUsers[0].id;
+        const phoneVariants = buildWhatsappIdVariants([rawTo, canonicalWhatsappId, metaWaId]);
+        const userOrFilters = [];
+        for (const variant of phoneVariants) {
+          userOrFilters.push(
+            { whatsapp_id: variant },
+            { social_id: variant },
+            { email: `${variant}@koky.food` },
+            { email: `${variant}@wa.koky` },
+            { username: variant }
+          );
+        }
+
+        let foundUser = null;
+        if (userOrFilters.length > 0) {
+          foundUser = await strapi.db.query('plugin::users-permissions.user').findOne({
+            where: { $or: userOrFilters }
+          });
+        }
+
+        if (foundUser) {
+          targetUserId = foundUser.id;
+        } else if (canonicalWhatsappId) {
+          // Resolver nombre del cliente desde la orden o los parámetros de la plantilla
+          let resolvedName = '';
+          if (orderId) {
+            try {
+              const orderDoc = /^\d+$/.test(String(orderId))
+                ? await strapi.entityService.findOne('api::order.order', Number(orderId))
+                : await strapi.db.query('api::order.order').findOne({ where: { documentId: String(orderId) } });
+              if (orderDoc?.customer_name) {
+                resolvedName = String(orderDoc.customer_name).trim();
+              }
+            } catch (orderLookupErr) {
+              strapi.log.warn(`[sendTemplate] No se pudo consultar la orden ${orderId} para nombre de cliente: ${orderLookupErr.message}`);
+            }
+          }
+          if (!resolvedName && typeof parameters?.[0] === 'string' && parameters[0].trim()) {
+            resolvedName = parameters[0].trim();
+          }
+          if (!resolvedName) {
+            resolvedName = 'Cliente Koky';
+          }
+
+          const virtualEmail = `${canonicalWhatsappId}@koky.food`;
+          const candidateUsernames = [
+            resolvedName,
+            `${resolvedName} (${canonicalWhatsappId})`,
+            `Cliente_${canonicalWhatsappId}`
+          ];
+
+          for (const candidateUsername of candidateUsernames) {
+            try {
+              const createdUser = await strapi.plugins['users-permissions'].services.user.add({
+                username: candidateUsername,
+                email: virtualEmail,
+                password: 'Password123!',
+                confirmed: true,
+                is_founder: false,
+                whatsapp_id: canonicalWhatsappId,
+                social_id: canonicalWhatsappId,
+                kira_active: true,
+                unread: false
+              });
+              if (createdUser?.id) {
+                targetUserId = createdUser.id;
+                strapi.log.info(`[sendTemplate] Usuario Omnicanal creado automáticamente: ${createdUser.username} (${canonicalWhatsappId})`);
+                break;
+              }
+            } catch (createUserErr) {
+              strapi.log.warn(`[sendTemplate] Intento creando usuario "${candidateUsername}" falló: ${createUserErr.message}`);
+            }
+          }
         }
       }
 
@@ -3647,7 +3716,7 @@ Devuelve ÚNICAMENTE el mensaje mejorado final. No incluyas explicaciones, no in
             sender: 'Agent',
             message: messageRecordText,
             timestamp: new Date(),
-            whatsapp_id: to
+            whatsapp_id: canonicalWhatsappId
           });
         }
       }
