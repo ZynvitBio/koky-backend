@@ -2,6 +2,12 @@ const { createCoreController } = require("@strapi/strapi").factories;
 const crypto = require("crypto");
 const axios = require("axios");
 const { getDeliverySchedule } = require("../../../utils/delivery-helper");
+const {
+  isBSUID,
+  normalizeWhatsAppTarget,
+  isOwnBusinessPhone,
+  resolveOrCreateWhatsAppUser,
+} = require("../../../utils/whatsapp-identity");
 
 module.exports = createCoreController("api::order.order", ({ strapi }) => ({
   async wompiWebhook(ctx) {
@@ -159,70 +165,104 @@ module.exports = createCoreController("api::order.order", ({ strapi }) => ({
           // 3. Si la orden tiene WhatsApp registrado, enviar confirmación y PDF por WhatsApp
           if (finalOrder.whatsapp_id && whatsapp_token) {
             try {
-              const { productionNight, deliveryDay } = getDeliverySchedule(new Date());
-
-              strapi.log.info(`[Wompi Webhook] Enviando confirmación de pago por WhatsApp a ${finalOrder.whatsapp_id}`);
-              const targetOrderWA = String(finalOrder.whatsapp_id).trim();
-              const isBSUIDOrder = /^[a-zA-Z]{2}\./.test(targetOrderWA);
-
-              const textPayload = {
-                messaging_product: "whatsapp",
-                type: "text",
-                text: {
-                  body: `¡Pago confirmado! 💳\n\nTu pago con Wompi ha sido aprobado con éxito. Tu pedido (Orden #${finalOrder.id}) entrará a nuestra cocina ${productionNight} para prepararse con ingredientes frescos, y te lo entregaremos ${deliveryDay}. Te avisaremos por este medio en cuanto tu pedido esté en camino con el repartidor. 🛵\n\n¡Muchas gracias por tu compra! 🥦`,
-                },
-              };
-
-              if (isBSUIDOrder) {
-                textPayload.recipient = targetOrderWA;
+              const targetOrderWA = normalizeWhatsAppTarget(finalOrder.whatsapp_id);
+              if (!targetOrderWA || isOwnBusinessPhone(targetOrderWA)) {
+                strapi.log.warn(`[Wompi Webhook] Destinatario WhatsApp inválido o propio de Koky (${finalOrder.whatsapp_id}), se omite envío.`);
               } else {
-                textPayload.to = targetOrderWA.replace(/\D/g, '');
-              }
+                const { productionNight, deliveryDay } = getDeliverySchedule(new Date());
+                const isBSUIDOrder = isBSUID(targetOrderWA);
+                const confirmationBody = `¡Pago confirmado! 💳\n\nTu pago con Wompi ha sido aprobado con éxito. Tu pedido (Orden #${finalOrder.id}) entrará a nuestra cocina ${productionNight} para prepararse con ingredientes frescos, y te lo entregaremos ${deliveryDay}. Te avisaremos por este medio en cuanto tu pedido esté en camino con el repartidor. 🛵\n\n¡Muchas gracias por tu compra! 🥦`;
 
-              await axios({
-                method: "POST",
-                url: `https://graph.facebook.com/v21.0/${phone_number_id}/messages`,
-                data: textPayload,
-                headers: {
-                  Authorization: `Bearer ${whatsapp_token}`,
-                  "Content-Type": "application/json",
-                },
-              });
+                strapi.log.info(`[Wompi Webhook] Enviando confirmación de pago por WhatsApp a ${targetOrderWA}`);
 
-              // Si se pudo generar el PDF (URL o Media ID), enviarlo como documento adjunto
-              if (pdfUrl || mediaId) {
-                strapi.log.info(`[Wompi Webhook] Enviando archivo PDF de factura a ${finalOrder.whatsapp_id} (usando ${mediaId ? 'Media ID: ' + mediaId : 'Link: ' + pdfUrl})`);
-                
-                const docPayload = {
+                const textPayload = {
                   messaging_product: "whatsapp",
-                  type: "document",
-                  document: {
-                    filename: `Factura_Koky_${finalOrder.id}.pdf`
-                  }
+                  recipient_type: "individual",
+                  type: "text",
+                  text: {
+                    body: confirmationBody,
+                  },
                 };
 
                 if (isBSUIDOrder) {
-                  docPayload.recipient = targetOrderWA;
+                  textPayload.recipient = targetOrderWA;
                 } else {
-                  docPayload.to = targetOrderWA.replace(/\D/g, '');
+                  textPayload.to = targetOrderWA;
                 }
 
-                if (mediaId) {
-                  docPayload.document.id = mediaId;
-                } else {
-                  docPayload.document.link = pdfUrl;
-                }
-
-                await axios({
+                const textRes = await axios({
                   method: "POST",
-                  url: `https://graph.facebook.com/v21.0/${phone_number_id}/messages`,
-                  data: docPayload,
+                  url: `https://graph.facebook.com/v22.0/${phone_number_id}/messages`,
+                  data: textPayload,
                   headers: {
                     Authorization: `Bearer ${whatsapp_token}`,
                     "Content-Type": "application/json",
                   },
                 });
-                strapi.log.info(`[Wompi Webhook] Factura PDF enviada por WhatsApp con éxito.`);
+
+                // Registrar la confirmación en Omnicanal
+                try {
+                  const metaWaId = textRes?.data?.contacts?.[0]?.wa_id || null;
+                  const chatUser = await resolveOrCreateWhatsAppUser(strapi, {
+                    phone: metaWaId || targetOrderWA,
+                    bsuid: isBSUIDOrder ? targetOrderWA : null,
+                    name: finalOrder.customer_name,
+                    orderId: finalOrder.id,
+                  });
+                  if (chatUser?.id) {
+                    await strapi.entityService.create("api::chat.chat", {
+                      data: {
+                        sender: "Kira",
+                        message: confirmationBody,
+                        sent_to_meta: true,
+                        wamid: textRes?.data?.messages?.[0]?.id || null,
+                        delivery_status: "sent",
+                        timestamp: new Date(),
+                        publishedAt: new Date(),
+                        users_permissions_user: chatUser.id,
+                      },
+                    });
+                  }
+                } catch (logChatErr) {
+                  strapi.log.warn(`[Wompi Webhook] No se pudo guardar confirmación en Omnicanal: ${logChatErr.message}`);
+                }
+
+                // Si se pudo generar el PDF (URL o Media ID), enviarlo como documento adjunto
+                if (pdfUrl || mediaId) {
+                  strapi.log.info(`[Wompi Webhook] Enviando archivo PDF de factura a ${targetOrderWA} (usando ${mediaId ? 'Media ID: ' + mediaId : 'Link: ' + pdfUrl})`);
+                  
+                  const docPayload = {
+                    messaging_product: "whatsapp",
+                    recipient_type: "individual",
+                    type: "document",
+                    document: {
+                      filename: `Factura_Koky_${finalOrder.id}.pdf`
+                    }
+                  };
+
+                  if (isBSUIDOrder) {
+                    docPayload.recipient = targetOrderWA;
+                  } else {
+                    docPayload.to = targetOrderWA;
+                  }
+
+                  if (mediaId) {
+                    docPayload.document.id = mediaId;
+                  } else {
+                    docPayload.document.link = pdfUrl;
+                  }
+
+                  await axios({
+                    method: "POST",
+                    url: `https://graph.facebook.com/v22.0/${phone_number_id}/messages`,
+                    data: docPayload,
+                    headers: {
+                      Authorization: `Bearer ${whatsapp_token}`,
+                      "Content-Type": "application/json",
+                    },
+                  });
+                  strapi.log.info(`[Wompi Webhook] Factura PDF enviada por WhatsApp con éxito.`);
+                }
               }
             } catch (wsErr) {
               strapi.log.error(

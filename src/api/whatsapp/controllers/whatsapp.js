@@ -16,6 +16,14 @@ const KiraPrompts = require("./kiraPrompts");
 
 const ProductService = require("./product-service");
 
+const {
+  isBSUID,
+  normalizeWhatsAppTarget,
+  isOwnBusinessPhone,
+  buildWhatsappIdVariants,
+  resolveOrCreateWhatsAppUser,
+} = require("../../../utils/whatsapp-identity");
+
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_KEY);
 
 const model = genAI.getGenerativeModel(
@@ -267,34 +275,6 @@ async function geocodeAddress(address) {
     lng: location.lng,
     formattedAddress: formattedAddress
   };
-}
-
-function buildWhatsappIdVariants(identifiers) {
-  const variants = new Set();
-  for (const raw of identifiers) {
-    if (!raw || raw === "undefined") continue;
-    const str = String(raw).trim();
-    if (!str) continue;
-    variants.add(str);
-
-    // Conservar BSUID tal como viene sin normalización numérica
-    if (/^[a-zA-Z]{2}\./.test(str)) continue;
-
-    const digits = str.replace(/\D/g, "");
-    if (!digits) continue;
-    variants.add(digits);
-    variants.add(`+${digits}`);
-
-    if (digits.startsWith("57") && digits.length > 10) {
-      const local = digits.slice(2);
-      variants.add(local);
-      variants.add(`+${local}`);
-    } else if (digits.length === 10 && digits.startsWith("3")) {
-      variants.add(`57${digits}`);
-      variants.add(`+57${digits}`);
-    }
-  }
-  return Array.from(variants);
 }
 
 async function findLatestOrderForUser(from, user) {
@@ -770,9 +750,24 @@ module.exports = {
     platform = "whatsapp",
     avatarUrl = null,
     handle = null,
+    bsuid = null,
   ) {
     if (!identifier || identifier === "undefined" || identifier === "null" || !String(identifier).trim()) {
       throw new Error(`[getOrCreateUser] Identificador de usuario inválido: ${identifier}`);
+    }
+
+    if (platform === "whatsapp") {
+      const resolved = await resolveOrCreateWhatsAppUser(strapi, {
+        phone: identifier,
+        bsuid: bsuid,
+        name: waName,
+        avatarUrl,
+        handle,
+      });
+      if (!resolved) {
+        throw new Error(`[getOrCreateUser] No se pudo resolver o crear el usuario WhatsApp: ${identifier}`);
+      }
+      return resolved;
     }
 
     let domain = "koky.food";
@@ -785,40 +780,52 @@ module.exports = {
 
     let user = await strapi.db.query("plugin::users-permissions.user").findOne({
       where: {
-        $or: [{ email: virtualEmail }, { whatsapp_id: identifier }, { social_id: identifier }],
+        $or: [{ email: virtualEmail }, { social_id: identifier }],
       },
     });
 
     if (!user) {
-      user = await strapi.plugins["users-permissions"].services.user.add({
-        username: waName,
-
-        email: virtualEmail,
-
-        password: "Password123!",
-
-        confirmed: true,
-
-        is_founder: false,
-
-        whatsapp_id: platform === "whatsapp" ? identifier : null,
-
-        avatar_url: avatarUrl,
-
-        social_id: identifier,
-
-        social_handle: handle,
-
-        kira_active: true,
-      });
+      const baseName = waName && String(waName).trim().length >= 3 ? String(waName).trim() : "Cliente Koky";
+      const candidates = [baseName, `${baseName} (${identifier})`, `Cliente_${identifier}`];
+      for (const candidateUsername of candidates) {
+        try {
+          user = await strapi.plugins["users-permissions"].services.user.add({
+            username: candidateUsername,
+            email: virtualEmail,
+            password: "Password123!",
+            confirmed: true,
+            is_founder: false,
+            whatsapp_id: null,
+            avatar_url: avatarUrl,
+            social_id: identifier,
+            social_handle: handle,
+            kira_active: true,
+          });
+          if (user) break;
+        } catch (addErr) {
+          const existingByEmail = await strapi.db.query("plugin::users-permissions.user").findOne({
+            where: { email: virtualEmail },
+          });
+          if (existingByEmail) {
+            user = existingByEmail;
+            break;
+          }
+        }
+      }
     } else {
       const updateData = {};
 
       if (avatarUrl && user.avatar_url !== avatarUrl)
         updateData.avatar_url = avatarUrl;
 
-      if (waName && waName !== "Cliente" && user.username !== waName)
-        updateData.username = waName;
+      if (waName && waName !== "Cliente" && String(waName).trim().length >= 3 && user.username !== waName) {
+        const nameOwner = await strapi.db.query("plugin::users-permissions.user").findOne({
+          where: { username: waName },
+        });
+        if (!nameOwner || Number(nameOwner.id) === Number(user.id)) {
+          updateData.username = waName;
+        }
+      }
 
       if (handle && user.social_handle !== handle)
         updateData.social_handle = handle;
@@ -854,7 +861,7 @@ module.exports = {
     try {
       await axios({
         method: "POST",
-        url: `https://graph.facebook.com/v21.0/${phone_number_id}/messages`,
+        url: `https://graph.facebook.com/v22.0/${phone_number_id}/messages`,
         data: payload,
         headers: {
           Authorization: `Bearer ${process.env.WHATSAPP_TOKEN}`,
@@ -999,7 +1006,7 @@ module.exports = {
     try {
       await axios({
         method: "POST",
-        url: `https://graph.facebook.com/v21.0/${phone_number_id}/messages`,
+        url: `https://graph.facebook.com/v22.0/${phone_number_id}/messages`,
         data: flowPayload,
         headers: {
           Authorization: `Bearer ${process.env.WHATSAPP_TOKEN}`,
@@ -1083,7 +1090,7 @@ module.exports = {
     try {
       await axios({
         method: "POST",
-        url: `https://graph.facebook.com/v21.0/${phone_number_id}/messages`,
+        url: `https://graph.facebook.com/v22.0/${phone_number_id}/messages`,
         data: btnPayload,
         headers: {
           Authorization: `Bearer ${process.env.WHATSAPP_TOKEN}`,
@@ -1147,7 +1154,7 @@ module.exports = {
     try {
       await axios({
         method: "POST",
-        url: `https://graph.facebook.com/v21.0/${phone_number_id}/messages`,
+        url: `https://graph.facebook.com/v22.0/${phone_number_id}/messages`,
         data: ctaPayload,
         headers: {
           Authorization: `Bearer ${process.env.WHATSAPP_TOKEN}`,
@@ -1298,7 +1305,10 @@ module.exports = {
 
             const phone_number_id = process.env.ID_PHONE_WS?.trim() || entry.metadata?.phone_number_id || "1037050959491352";
 
-            const from = message.from || message.from_user_id || message.user_id || contact?.wa_id || contact?.user_id;
+            // Priorizar siempre el teléfono real (message.from / contact.wa_id) sobre el BSUID, pero guardar ambos para unificar el chat
+            const phoneFrom = message.from || contact?.wa_id || null;
+            const bsuidFrom = message.from_user_id || message.user_id || contact?.user_id || null;
+            const from = normalizeWhatsAppTarget(phoneFrom) || (bsuidFrom ? String(bsuidFrom).trim() : null);
 
             if (!from || from === "undefined") {
               console.warn("⚠️ [WhatsApp Webhook] Mensaje recibido sin remitente identificable:", JSON.stringify(message));
@@ -1307,7 +1317,7 @@ module.exports = {
 
             const waName = contact?.profile?.name || "Cliente Koky";
 
-            let user = await this.getOrCreateUser(from, waName, "whatsapp");
+            let user = await this.getOrCreateUser(from, waName, "whatsapp", null, null, bsuidFrom);
             user = await strapi.entityService.update(
               "plugin::users-permissions.user",
               user.id,
@@ -1620,7 +1630,7 @@ module.exports = {
 
                       await axios({
                         method: "POST",
-                        url: `https://graph.facebook.com/v21.0/${phone_number_id}/messages`,
+                        url: `https://graph.facebook.com/v22.0/${phone_number_id}/messages`,
                         data: flowPayload,
                         headers: {
                           Authorization: `Bearer ${process.env.WHATSAPP_TOKEN}`,
@@ -1932,7 +1942,7 @@ module.exports = {
 
                         await axios({
                           method: "POST",
-                          url: `https://graph.facebook.com/v21.0/${phone_number_id}/messages`,
+                          url: `https://graph.facebook.com/v22.0/${phone_number_id}/messages`,
                           data: flowPayload,
                           headers: {
                             Authorization: `Bearer ${process.env.WHATSAPP_TOKEN}`,
@@ -2037,7 +2047,7 @@ module.exports = {
 
                           await axios({
                             method: "POST",
-                            url: `https://graph.facebook.com/v21.0/${phone_number_id}/messages`,
+                            url: `https://graph.facebook.com/v22.0/${phone_number_id}/messages`,
                             data: ctaPayload,
                             headers: {
                               Authorization: `Bearer ${process.env.WHATSAPP_TOKEN}`,
@@ -2683,7 +2693,7 @@ module.exports = {
                   await axios({
                     method: "POST",
 
-                    url: `https://graph.facebook.com/v21.0/${phone_number_id}/messages`,
+                    url: `https://graph.facebook.com/v22.0/${phone_number_id}/messages`,
 
                     data: {
                       messaging_product: "whatsapp",
@@ -2737,7 +2747,7 @@ module.exports = {
                   await axios({
                     method: "POST",
 
-                    url: `https://graph.facebook.com/v21.0/${phone_number_id}/messages`,
+                    url: `https://graph.facebook.com/v22.0/${phone_number_id}/messages`,
 
                     data: replyPayload,
 
@@ -3554,11 +3564,21 @@ Devuelve ÚNICAMENTE el mensaje mejorado final. No incluyas explicaciones, no in
         }
       }
 
+      const normalizedTarget = normalizeWhatsAppTarget(to);
+      if (!normalizedTarget) {
+        return ctx.badRequest('El destinatario (to) no es un número ni BSUID válido.');
+      }
+      if (isOwnBusinessPhone(normalizedTarget)) {
+        return ctx.badRequest(
+          `El número ${normalizedTarget} es el WhatsApp oficial de Koky Food, no el del cliente. Corrige el teléfono del cliente en la orden antes de enviar.`
+        );
+      }
+
       // 1. Enviar la plantilla vía WhatsApp Meta Graph API
       const result = await strapi.service('api::whatsapp.whatsapp').sendTemplate(
-        to, 
-        templateName, 
-        parameters, 
+        normalizedTarget,
+        templateName,
+        parameters,
         languageCode,
         buttonParameters,
         headerMedia
@@ -3591,96 +3611,18 @@ Devuelve ÚNICAMENTE el mensaje mejorado final. No incluyas explicaciones, no in
         }
       }
 
-      // 3. Buscar (o crear) usuario en Omnicanal si no viene explícito
-      const rawTo = String(to).trim();
-      const isBSUIDTarget = /^[a-zA-Z]{2}\./.test(rawTo);
-      const digitsOnly = rawTo.replace(/\D/g, '');
-      let canonicalWhatsappId = isBSUIDTarget
-        ? rawTo
-        : (digitsOnly.length === 10 && digitsOnly.startsWith('3') ? `57${digitsOnly}` : (digitsOnly || rawTo));
+      // 3. Buscar (o crear) usuario unificado en Omnicanal
       const metaWaId = result?.contacts?.[0]?.wa_id ? String(result.contacts[0].wa_id).trim() : null;
-      if (metaWaId && !isBSUIDTarget) {
-        canonicalWhatsappId = metaWaId.replace(/\D/g, '') || canonicalWhatsappId;
-      }
+      const resolvedUser = await resolveOrCreateWhatsAppUser(strapi, {
+        phone: metaWaId || normalizedTarget,
+        bsuid: isBSUID(normalizedTarget) ? normalizedTarget : null,
+        name: typeof parameters?.[0] === 'string' ? parameters[0] : null,
+        orderId,
+        preferredUserId: userId || null,
+      });
+      const targetUserId = resolvedUser?.id || (userId ? Number(userId) : null);
 
-      let targetUserId = userId;
-      if (!targetUserId) {
-        const phoneVariants = buildWhatsappIdVariants([rawTo, canonicalWhatsappId, metaWaId]);
-        const userOrFilters = [];
-        for (const variant of phoneVariants) {
-          userOrFilters.push(
-            { whatsapp_id: variant },
-            { social_id: variant },
-            { email: `${variant}@koky.food` },
-            { email: `${variant}@wa.koky` },
-            { username: variant }
-          );
-        }
-
-        let foundUser = null;
-        if (userOrFilters.length > 0) {
-          foundUser = await strapi.db.query('plugin::users-permissions.user').findOne({
-            where: { $or: userOrFilters }
-          });
-        }
-
-        if (foundUser) {
-          targetUserId = foundUser.id;
-        } else if (canonicalWhatsappId) {
-          // Resolver nombre del cliente desde la orden o los parámetros de la plantilla
-          let resolvedName = '';
-          if (orderId) {
-            try {
-              const orderDoc = /^\d+$/.test(String(orderId))
-                ? await strapi.entityService.findOne('api::order.order', Number(orderId))
-                : await strapi.db.query('api::order.order').findOne({ where: { documentId: String(orderId) } });
-              if (orderDoc?.customer_name) {
-                resolvedName = String(orderDoc.customer_name).trim();
-              }
-            } catch (orderLookupErr) {
-              strapi.log.warn(`[sendTemplate] No se pudo consultar la orden ${orderId} para nombre de cliente: ${orderLookupErr.message}`);
-            }
-          }
-          if (!resolvedName && typeof parameters?.[0] === 'string' && parameters[0].trim()) {
-            resolvedName = parameters[0].trim();
-          }
-          if (!resolvedName) {
-            resolvedName = 'Cliente Koky';
-          }
-
-          const virtualEmail = `${canonicalWhatsappId}@koky.food`;
-          const candidateUsernames = [
-            resolvedName,
-            `${resolvedName} (${canonicalWhatsappId})`,
-            `Cliente_${canonicalWhatsappId}`
-          ];
-
-          for (const candidateUsername of candidateUsernames) {
-            try {
-              const createdUser = await strapi.plugins['users-permissions'].services.user.add({
-                username: candidateUsername,
-                email: virtualEmail,
-                password: 'Password123!',
-                confirmed: true,
-                is_founder: false,
-                whatsapp_id: canonicalWhatsappId,
-                social_id: canonicalWhatsappId,
-                kira_active: true,
-                unread: false
-              });
-              if (createdUser?.id) {
-                targetUserId = createdUser.id;
-                strapi.log.info(`[sendTemplate] Usuario Omnicanal creado automáticamente: ${createdUser.username} (${canonicalWhatsappId})`);
-                break;
-              }
-            } catch (createUserErr) {
-              strapi.log.warn(`[sendTemplate] Intento creando usuario "${candidateUsername}" falló: ${createUserErr.message}`);
-            }
-          }
-        }
-      }
-
-      // 4. Guardar en api::chat.chat con sent_to_meta: true para evitar reenvío cíclico
+      // 4. Guardar en api::chat.chat con sent_to_meta: true (chat/lifecycles.js emitirá 'new_message' con userId)
       let chatEntry = null;
       const templateWamid = result?.messages?.[0]?.id || null;
 
@@ -3697,28 +3639,6 @@ Devuelve ÚNICAMENTE el mensaje mejorado final. No incluyas explicaciones, no in
             users_permissions_user: targetUserId
           }
         });
-
-        // 5. Emitir eventos WebSocket para actualizar la bandeja omnicanal
-        if (strapi.io) {
-          strapi.io.emit('new_message', {
-            id: chatEntry.id,
-            wamid: templateWamid,
-            delivery_status: 'sent',
-            userId: targetUserId,
-            message: messageRecordText,
-            sender: 'Agent',
-            createdAt: new Date()
-          });
-          strapi.io.emit('new_chat_message', {
-            id: chatEntry.id,
-            wamid: templateWamid,
-            delivery_status: 'sent',
-            sender: 'Agent',
-            message: messageRecordText,
-            timestamp: new Date(),
-            whatsapp_id: canonicalWhatsappId
-          });
-        }
       }
 
       return ctx.send({

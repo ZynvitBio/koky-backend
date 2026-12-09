@@ -125,13 +125,15 @@ module.exports = {
     // 5. UNIFICAR USUARIOS DUPLICADOS DE WHATSAPP (BSUID + TELÉFONO REAL)
     process.nextTick(async () => {
       try {
-        const bsuidUsers = await strapi.db.query("plugin::users-permissions.user").findMany({
+        const { isBSUID, isOwnBusinessPhone } = require('./utils/whatsapp-identity');
+        const allWaUsers = await strapi.db.query("plugin::users-permissions.user").findMany({
           where: {
-            whatsapp_id: { $startsWith: "CO." }
+            whatsapp_id: { $notNull: true }
           }
         });
+        const bsuidUsers = (allWaUsers || []).filter((u) => isBSUID(u.whatsapp_id));
 
-        if (bsuidUsers && bsuidUsers.length > 0) {
+        if (bsuidUsers.length > 0) {
           for (const bsuidU of bsuidUsers) {
             if (!bsuidU.username) continue;
             const candidates = await strapi.db.query("plugin::users-permissions.user").findMany({
@@ -140,7 +142,9 @@ module.exports = {
                 username: bsuidU.username
               }
             });
-            const realPhoneUser = candidates.find(c => c.whatsapp_id && !c.whatsapp_id.startsWith("CO."));
+            const realPhoneUser = (candidates || []).find(
+              (c) => c.whatsapp_id && !isBSUID(c.whatsapp_id) && !isOwnBusinessPhone(c.whatsapp_id)
+            );
 
             if (realPhoneUser) {
               strapi.log.info(`[Bootstrap Migration] Unificando BSUID ${bsuidU.id} (${bsuidU.username}) con usuario real ${realPhoneUser.id} (${realPhoneUser.whatsapp_id})...`);

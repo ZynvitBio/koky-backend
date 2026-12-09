@@ -1,6 +1,7 @@
 // @ts-nocheck
 'use strict';
 const axios = require('axios');
+const { isBSUID: checkIsBSUID, normalizeWhatsAppTarget } = require('../../../utils/whatsapp-identity');
 
 let cachedPageToken = null;
 
@@ -25,8 +26,12 @@ module.exports = ({ strapi }) => ({
     const accessToken = process.env.WHATSAPP_TOKEN;
     const phoneNumberId = process.env.ID_PHONE_WS || "1037050959491352";
     const url = `https://graph.facebook.com/v22.0/${phoneNumberId}/messages`;
-    const target = String(to).trim();
-    const isBSUID = /^[a-zA-Z]{2}\./.test(target);
+    const target = normalizeWhatsAppTarget(to);
+    const isBSUID = checkIsBSUID(target);
+
+    if (!target) {
+      throw new Error(`Destinatario de WhatsApp inválido: ${to}`);
+    }
 
     const components = [
       {
@@ -75,7 +80,7 @@ module.exports = ({ strapi }) => ({
       if (isBSUID) {
         payload.recipient = target;
       } else {
-        payload.to = target.replace(/\D/g, '');
+        payload.to = target;
       }
 
       console.log(
@@ -119,10 +124,14 @@ module.exports = ({ strapi }) => ({
 
   async sendText(to, message) {
     const accessToken = process.env.WHATSAPP_TOKEN;
-    const phoneNumberId = "1037050959491352"; 
+    const phoneNumberId = process.env.ID_PHONE_WS || "1037050959491352";
     const url = `https://graph.facebook.com/v22.0/${phoneNumberId}/messages`;
-    const target = String(to).trim();
-    const isBSUID = /^[a-zA-Z]{2}\./.test(target);
+    const target = normalizeWhatsAppTarget(to);
+    const isBSUID = checkIsBSUID(target);
+
+    if (!target) {
+      throw new Error(`Destinatario de WhatsApp inválido: ${to}`);
+    }
 
     const payload = {
       messaging_product: "whatsapp",
@@ -134,7 +143,7 @@ module.exports = ({ strapi }) => ({
     if (isBSUID) {
       payload.recipient = target;
     } else {
-      payload.to = target.replace(/\D/g, '');
+      payload.to = target;
     }
 
     console.log(
@@ -172,10 +181,14 @@ module.exports = ({ strapi }) => ({
 
   async sendMedia(to, mediaUrl, mimeType, filename) {
     const accessToken = process.env.WHATSAPP_TOKEN;
-    const phoneNumberId = "1037050959491352"; 
+    const phoneNumberId = process.env.ID_PHONE_WS || "1037050959491352";
     const url = `https://graph.facebook.com/v22.0/${phoneNumberId}/messages`;
-    const target = String(to).trim();
-    const isBSUID = /^[a-zA-Z]{2}\./.test(target);
+    const target = normalizeWhatsAppTarget(to);
+    const isBSUID = checkIsBSUID(target);
+
+    if (!target) {
+      throw new Error(`Destinatario de WhatsApp inválido: ${to}`);
+    }
 
     // Clasificar tipo de archivo
     const isImage = mimeType && mimeType.startsWith('image/');
@@ -195,7 +208,7 @@ module.exports = ({ strapi }) => ({
     if (isBSUID) {
       payload.recipient = target;
     } else {
-      payload.to = target.replace(/\D/g, '');
+      payload.to = target;
     }
 
     try {

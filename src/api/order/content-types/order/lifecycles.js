@@ -1,6 +1,13 @@
 "use strict";
 
 const axios = require("axios");
+const {
+  isBSUID,
+  normalizeWhatsAppTarget,
+  isOwnBusinessPhone,
+  sanitizeTemplateText,
+  resolveOrCreateWhatsAppUser,
+} = require("../../../../utils/whatsapp-identity");
 
 module.exports = {
   async beforeCreate(event) {
@@ -22,98 +29,65 @@ module.exports = {
         let existingOrder = null;
         const docId = where?.documentId || where?.document_id;
 
-        // 1. Intentar obtener el documento oficial publicado vía Document Service (Strapi v5)
+        // 1. Intentar obtener el documento oficial vía Document Service (Strapi v5)
         if (docId) {
           try {
-            existingOrder = await strapi.documents("api::order.order").findOne({ documentId: docId });
+            existingOrder = await strapi.documents("api::order.order").findOne({
+              documentId: docId,
+              populate: ["users_permissions_users"],
+            });
           } catch (docErr) {}
         }
 
-        // 2. Fallback de seguridad: buscar en base de datos ordenando por ID descendente (para tomar siempre la versión publicada oficial)
+        // 2. Fallback de seguridad: buscar en base de datos ordenando por ID descendente
         if (!existingOrder) {
           existingOrder = await strapi.db.query("api::order.order").findOne({
             where,
-            orderBy: { id: "desc" }
+            orderBy: { id: "desc" },
+            populate: ["users_permissions_users"],
           });
         }
 
         if (existingOrder) {
+          const effectiveWhatsappId =
+            data.whatsapp_id !== undefined ? data.whatsapp_id : existingOrder.whatsapp_id;
+          const effectiveCustomerName =
+            data.customer_name !== undefined ? data.customer_name : existingOrder.customer_name;
+          const linkedUserId = existingOrder.users_permissions_users?.[0]?.id || null;
+
           let userId = null;
-          if (existingOrder.whatsapp_id && existingOrder.whatsapp_id !== "undefined") {
-            let targetId = existingOrder.whatsapp_id.trim();
-            if (/^\+?[\d\s\-()]+$/.test(targetId)) {
-              targetId = targetId.replace(/\D/g, "");
-            }
+          let resolvedTarget = normalizeWhatsAppTarget(effectiveWhatsappId);
 
-            if (targetId) {
-              let dbUser = await strapi.db.query("plugin::users-permissions.user").findOne({
-                where: {
-                  $or: [
-                    { whatsapp_id: targetId },
-                    { email: `${targetId}@koky.food` },
-                    { email: `${targetId}@wa.koky` }
-                  ]
-                }
-              });
-
-              // Si no existe por teléfono, verificar si ya existía una conversación previa por BSUID (Meta Click-to-WhatsApp)
-              if (!dbUser && existingOrder.customer_name) {
-                try {
-                  const bsuidUser = await strapi.db.query("plugin::users-permissions.user").findOne({
-                    where: {
-                      username: existingOrder.customer_name,
-                      whatsapp_id: { $startsWith: "CO." }
-                    },
-                    orderBy: { id: "desc" }
-                  });
-                  if (bsuidUser) {
-                    dbUser = await strapi.entityService.update("plugin::users-permissions.user", bsuidUser.id, {
-                      data: {
-                        whatsapp_id: targetId,
-                        social_id: bsuidUser.whatsapp_id
-                      }
-                    });
-                    strapi.log.info(`[Lifecycle Order] Unificado usuario BSUID ${bsuidUser.whatsapp_id} con teléfono real ${targetId}`);
-                  }
-                } catch (unifyErr) {
-                  strapi.log.error(`[Lifecycle Order] Error al unificar usuario BSUID: ${unifyErr.message}`);
-                }
-              }
-
-              // Si el cliente no existe en la base de datos de chats, lo creamos
-              if (!dbUser) {
-                try {
-                  dbUser = await strapi.plugins["users-permissions"].services.user.add({
-                    username: existingOrder.customer_name || "Cliente Koky",
-                    email: `${targetId}@koky.food`,
-                    password: "Password123!",
-                    confirmed: true,
-                    is_founder: false,
-                    whatsapp_id: targetId,
-                    kira_active: true,
-                    unread: false
-                  });
-                  strapi.log.info(`[Lifecycle Order] Creado nuevo usuario de chat para Armando: ${dbUser.username} (${targetId})`);
-                } catch (createErr) {
-                  strapi.log.error(`[Lifecycle Order] Error al crear usuario de chat: ${createErr.message}`);
-                }
-              }
-
-              if (dbUser) {
-                userId = dbUser.id;
+          if (resolvedTarget && !isOwnBusinessPhone(resolvedTarget)) {
+            const dbUser = await resolveOrCreateWhatsAppUser(strapi, {
+              phone: resolvedTarget,
+              name: effectiveCustomerName,
+              orderId: existingOrder.id,
+              preferredUserId: linkedUserId,
+            });
+            if (dbUser) {
+              userId = dbUser.id;
+              // Si el usuario unificado ya tiene teléfono real y la orden tenía un BSUID, preferir el teléfono real
+              const userNormalizedWa = normalizeWhatsAppTarget(dbUser.whatsapp_id);
+              if (userNormalizedWa && !isBSUID(userNormalizedWa) && !isOwnBusinessPhone(userNormalizedWa)) {
+                resolvedTarget = userNormalizedWa;
               }
             }
+          } else if (resolvedTarget && isOwnBusinessPhone(resolvedTarget)) {
+            strapi.log.error(
+              `[Lifecycle Order] La orden #${existingOrder.id} tiene guardado el número propio de Koky (${resolvedTarget}) en whatsapp_id. Corrige el teléfono del cliente en la orden.`
+            );
           }
-          
+
           event.state = {
             previousStatus: existingOrder.order_status,
-            whatsappId: existingOrder.whatsapp_id,
-            customerName: existingOrder.customer_name,
+            whatsappId: resolvedTarget || effectiveWhatsappId,
+            customerName: effectiveCustomerName,
             orderId: existingOrder.id,
             shippingAddress: existingOrder.shipping_address,
             shippingNotes: existingOrder.shipping_notes,
             deliveryWindow: existingOrder.delivery_window,
-            userId: userId
+            userId: userId,
           };
         }
       } catch (err) {
@@ -152,44 +126,45 @@ module.exports = {
       // --- ENVÍO DE NOTIFICACIONES WHATSAPP POR CAMBIO DE ESTADO ---
       if (state && data && data.order_status && data.order_status !== state.previousStatus) {
         const newStatus = data.order_status;
-        const to = state.whatsappId ? state.whatsappId.replace(/\D/g, "") : null;
-        const customerName = state.customerName || "Cliente";
+        const to = normalizeWhatsAppTarget(state.whatsappId);
+        const safeCustomerName = sanitizeTemplateText(state.customerName, "Cliente");
         const orderId = state.orderId;
 
-        if (to) {
-          const phone_number_id = process.env.ID_PHONE_WS || "1037050959491352";
+        if (to && isOwnBusinessPhone(to)) {
+          strapi.log.error(
+            `[Lifecycle Order] Envío abortado para la orden #${orderId}: whatsapp_id (${to}) corresponde al número propio de Koky.`
+          );
+        } else if (to) {
           const whatsapp_token = process.env.WHATSAPP_TOKEN;
 
           if (whatsapp_token) {
             try {
+              const waService = strapi.service("api::whatsapp.whatsapp");
               let messageText = "";
               let metaResponse = null;
+
               if (newStatus === "PREPARING") {
                 const rawAddress = data.shipping_address !== undefined ? data.shipping_address : state.shippingAddress;
-                const cleanAddress = (rawAddress || "")
-                  .replace(/[\r\n\t]+/g, " ")
-                  .replace(/\s{2,}/g, " ")
-                  .trim() || "tu dirección registrada";
-                const safeCustomerName = String(customerName)
-                  .replace(/[\r\n\t]+/g, " ")
-                  .replace(/\s{2,}/g, " ")
-                  .trim() || "Cliente";
+                const cleanAddress = sanitizeTemplateText(rawAddress, "tu dirección registrada");
 
                 try {
                   strapi.log.info(`[Lifecycle Order] Estado cambió a PREPARING. Enviando plantilla confirmacion_pedido_logistica a ${to} (dir: ${cleanAddress})...`);
-                  metaResponse = await sendWhatsAppTemplate(phone_number_id, whatsapp_token, to, "confirmacion_pedido_logistica", [
-                    { type: "text", text: safeCustomerName },
-                    { type: "text", text: String(orderId) },
-                    { type: "text", text: cleanAddress }
-                  ]);
+                  metaResponse = await waService.sendTemplate(
+                    to,
+                    "confirmacion_pedido_logistica",
+                    [safeCustomerName, String(orderId), cleanAddress],
+                    "es_CO"
+                  );
 
                   messageText = `¡Pedido confirmado!\n\nHola ${safeCustomerName}, recibimos tu orden #${orderId} en Koky Food y entra a nuestra cocina esta noche para prepararse fresca. 👨‍🍳\n\nPara programar el despacho de mañana a tu dirección (${cleanAddress}) sin inconvenientes, por favor confírmanos tocando un botón abajo si los datos están bien o si debemos ajustar algún detalle.\n\n[🔘 Sí, todo correcto] [🔘 Tengo una indicación]`;
                 } catch (confirmErr) {
                   strapi.log.warn(`[Lifecycle Order] Falló confirmacion_pedido_logistica (${confirmErr.response?.data?.error?.message || confirmErr.message}). Respaldo a orden_en_cocina...`);
-                  metaResponse = await sendWhatsAppTemplate(phone_number_id, whatsapp_token, to, "orden_en_cocina", [
-                    { type: "text", text: safeCustomerName },
-                    { type: "text", text: String(orderId) }
-                  ]);
+                  metaResponse = await waService.sendTemplate(
+                    to,
+                    "orden_en_cocina",
+                    [safeCustomerName, String(orderId)],
+                    "es_CO"
+                  );
 
                   messageText = `👨‍🍳 ¡Tu pedido va rumbo a la cocina!\n\nHola ${safeCustomerName}, ¡esperamos que estés muy bien! 👨‍🍳\n\nTe confirmamos que tu orden #${orderId} ya se encuentra en manos de nuestro equipo en cocina para ser preparada fresca esta noche. 🥣\n\nMañana hacia el mediodía te avisaremos cuando tu pedido recién elaborado salga de cocina y se programe su despacho hacia tu dirección. ¡Muchas gracias por tu confianza!`;
                 }
@@ -204,59 +179,64 @@ module.exports = {
                 const greeting = hour < 12 ? "¡buenos días!" : "¡buenas tardes!";
 
                 strapi.log.info(`[Lifecycle Order] Estado cambió a READY. Enviando plantilla simple pedido_listo_cocina a ${to}...`);
-                metaResponse = await sendWhatsAppTemplate(phone_number_id, whatsapp_token, to, "pedido_listo_cocina", [
-                  { type: "text", text: customerName },
-                  { type: "text", text: greeting },
-                  { type: "text", text: String(orderId) }
-                ]);
+                metaResponse = await waService.sendTemplate(
+                  to,
+                  "pedido_listo_cocina",
+                  [safeCustomerName, greeting, String(orderId)],
+                  "es_CO"
+                );
 
-                messageText = `¡Tu pedido está listo y fresco! 🥦\n\nHola ${customerName}, ${greeting} Queremos contarte que tu tofu artesanal ya está recién preparado y ha salido de nuestra cocina. 🧑‍🍳\n\nTu pedido #${orderId} será despachado en el transcurso de esta tarde. Tan pronto como el conductor vaya en camino hacia tu dirección, te enviaremos un nuevo mensaje con la hora estimada de llegada para que puedas programarte para recibirlo.\n\n¡Gracias por elegir lo fresco y natural!`;
+                messageText = `¡Tu pedido está listo y fresco! 🥦\n\nHola ${safeCustomerName}, ${greeting} Queremos contarte que tu tofu artesanal ya está recién preparado y ha salido de nuestra cocina. 🧑‍🍳\n\nTu pedido #${orderId} será despachado en el transcurso de esta tarde. Tan pronto como el conductor vaya en camino hacia tu dirección, te enviaremos un nuevo mensaje con la hora estimada de llegada para que puedas programarte para recibirlo.\n\n¡Gracias por elegir lo fresco y natural!`;
               } else if (newStatus === "SHIPPED") {
                 const rawWindow = data.delivery_window !== undefined ? data.delivery_window : state.deliveryWindow;
-                const deliveryWindow = (rawWindow && String(rawWindow).trim().length > 0)
-                  ? String(rawWindow).trim()
-                  : "en el transcurso de la tarde";
+                const deliveryWindow = sanitizeTemplateText(rawWindow, "en el transcurso de la tarde");
                 strapi.log.info(`[Lifecycle Order] Estado cambió a SHIPPED. Enviando plantilla pedido_en_camino a ${to} con ventana: ${deliveryWindow}...`);
-                metaResponse = await sendWhatsAppTemplate(phone_number_id, whatsapp_token, to, "pedido_en_camino", [
-                  { type: "text", text: customerName },
-                  { type: "text", text: String(orderId) },
-                  { type: "text", text: deliveryWindow }
-                ]);
+                metaResponse = await waService.sendTemplate(
+                  to,
+                  "pedido_en_camino",
+                  [safeCustomerName, String(orderId), deliveryWindow],
+                  "es_CO"
+                );
 
-                messageText = `🛵 Pedido en Camino\n\nHola ${customerName}, ¡tu pedido de Koky Food ya va en camino hacia tu dirección! 🚀\n\nTu entrega #${orderId} llegará aproximadamente ${deliveryWindow}.\n\n*Recomendación:* Recuerda que nuestro tofu es artesanal y fresco, por lo que te sugerimos refrigerarlo tan pronto como lo recibas para conservar su frescura intacta. 🧊\n\nSi tienes alguna duda o necesitas dar indicaciones adicionales al conductor, puedes responder directamente a este mensaje.`;
+                messageText = `🛵 Pedido en Camino\n\nHola ${safeCustomerName}, ¡tu pedido de Koky Food ya va en camino hacia tu dirección! 🚀\n\nTu entrega #${orderId} llegará aproximadamente ${deliveryWindow}.\n\n*Recomendación:* Recuerda que nuestro tofu es artesanal y fresco, por lo que te sugerimos refrigerarlo tan pronto como lo recibas para conservar su frescura intacta. 🧊\n\nSi tienes alguna duda o necesitas dar indicaciones adicionales al conductor, puedes responder directamente a este mensaje.`;
               }
 
               // Guardar registro en la base de datos de chat si se envió el mensaje
               if (messageText) {
                 const templateWamid = metaResponse?.messages?.[0]?.id || null;
-                const createdChat = await strapi.entityService.create("api::chat.chat", {
-                  data: {
-                    sender: "Kira",
-                    message: messageText,
-                    sent_to_meta: true,
-                    wamid: templateWamid,
-                    delivery_status: "sent",
-                    timestamp: new Date(),
-                    publishedAt: new Date(),
-                    users_permissions_user: state.userId
-                  }
-                });
+                let targetUserId = state.userId;
 
-                // Emitir WebSocket en vivo para actualizar la Bandeja Omnicanal de inmediato
-                if (strapi.io) {
-                  strapi.io.emit("new_chat_message", {
-                    id: createdChat?.id,
-                    sender: "Kira",
-                    message: messageText,
-                    wamid: templateWamid,
-                    delivery_status: "sent",
-                    timestamp: new Date(),
-                    whatsapp_id: to
+                if (!targetUserId) {
+                  const metaWaId = metaResponse?.contacts?.[0]?.wa_id || null;
+                  const fallbackUser = await resolveOrCreateWhatsAppUser(strapi, {
+                    phone: metaWaId || to,
+                    bsuid: isBSUID(to) ? to : null,
+                    name: safeCustomerName,
+                    orderId,
                   });
+                  targetUserId = fallbackUser?.id || null;
+                }
+
+                if (targetUserId) {
+                  const createdChat = await strapi.entityService.create("api::chat.chat", {
+                    data: {
+                      sender: "Kira",
+                      message: messageText,
+                      sent_to_meta: true,
+                      wamid: templateWamid,
+                      delivery_status: "sent",
+                      timestamp: new Date(),
+                      publishedAt: new Date(),
+                      users_permissions_user: targetUserId
+                    }
+                  });
+                  strapi.log.info(`[Lifecycle Order] Plantilla guardada en Omnicanal (chat ID: ${createdChat?.id}, userId: ${targetUserId}, wamid: ${templateWamid})`);
+                } else {
+                  strapi.log.error(`[Lifecycle Order] No se pudo resolver usuario de Omnicanal para guardar la plantilla enviada a ${to} (orden #${orderId}).`);
                 }
               }
             } catch (wsErr) {
-              strapi.log.error(`[Lifecycle Order] Error enviando plantilla de WhatsApp: ${wsErr.message}`);
+              strapi.log.error(`[Lifecycle Order] Error enviando plantilla de WhatsApp a ${to}: ${wsErr.response?.data ? JSON.stringify(wsErr.response.data) : wsErr.message}`);
             }
           } else {
             strapi.log.warn("[Lifecycle Order] WHATSAPP_TOKEN no configurado. Se omite envío de plantilla.");

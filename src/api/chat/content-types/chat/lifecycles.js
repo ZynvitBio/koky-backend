@@ -1,6 +1,12 @@
 // @ts-nocheck
 'use strict';
 
+const {
+  isBSUID,
+  normalizeWhatsAppTarget,
+  isOwnBusinessPhone,
+} = require('../../../../utils/whatsapp-identity');
+
 module.exports = {
   async afterCreate(event) {
     const { result } = event;
@@ -57,29 +63,35 @@ module.exports = {
     });
 
     const mensajeTexto = result.message;
-    let idExterno = '';
-    const emailUser = usuario.email || '';
-
-    // 1. Si el correo es virtual de Koky, el prefijo contiene el ID/Teléfono exacto (método más confiable)
-    if (emailUser.includes('@koky.food') || emailUser.includes('@wa.koky') || emailUser.includes('@instagram.koky') || emailUser.includes('@facebook.koky')) {
-      idExterno = emailUser.split('@')[0];
-    }
-
-    // 2. Si no es correo virtual o no se resolvió, usamos los campos explícitos de la base de datos
-    if (!idExterno) {
-      idExterno = usuario.whatsapp_id || usuario.social_id || usuario.username || '';
-    }
+    const emailUser = String(usuario.email || '').trim().toLowerCase();
+    const isSocialNetworkChannel =
+      emailUser.includes('@instagram.koky') || emailUser.includes('@facebook.koky');
 
     try {
-      // 3. Determinamos el canal de destino (WhatsApp o Redes Sociales)
-      if (emailUser.includes('@koky.food') || emailUser.includes('wa.koky') || usuario.whatsapp_id) {
-        // Para WhatsApp: Preservamos el prefijo si es BSUID (ej: CO.122...), o limpiamos no-dígitos si es teléfono
-        let idDestino = String(idExterno).trim();
-        if (!/^[a-zA-Z]{2}\./.test(idDestino)) {
-          idDestino = idDestino.replace(/\D/g, '');
+      // 3. Determinamos el canal de destino explícitamente (Redes Sociales vs WhatsApp)
+      if (isSocialNetworkChannel) {
+        const socialTarget = emailUser.split('@')[0] || usuario.social_id || '';
+        if (mensajeTexto && socialTarget) {
+          await strapi.service('api::whatsapp.whatsapp').sendDirectMessage(socialTarget, mensajeTexto);
         }
+      } else if (emailUser.includes('@koky.food') || emailUser.includes('@wa.koky') || usuario.whatsapp_id) {
+        // Priorizar siempre el teléfono real (no-BSUID) sobre un BSUID legado en email o social_id
+        const emailPrefix = (emailUser.includes('@koky.food') || emailUser.includes('@wa.koky'))
+          ? String(usuario.email).trim().split('@')[0]
+          : '';
+        const candidates = [
+          usuario.whatsapp_id,
+          emailPrefix,
+          usuario.social_id,
+          usuario.username,
+        ]
+          .map((c) => normalizeWhatsAppTarget(c))
+          .filter((c) => c && !isOwnBusinessPhone(c));
 
-        if (idDestino && idDestino !== 'undefined') {
+        const realPhoneCandidate = candidates.find((c) => !isBSUID(c));
+        const idDestino = realPhoneCandidate || candidates[0] || '';
+
+        if (idDestino) {
           let metaResponse = null;
           // Enviar mensaje de texto si existe
           if (mensajeTexto) {
@@ -116,11 +128,9 @@ module.exports = {
         } else {
           console.warn('⚠️ Intentando enviar WhatsApp pero el ID de destino quedó vacío o es inválido.');
         }
-        
-      } else if (emailUser.includes('instagram.koky') || emailUser.includes('facebook.koky') || usuario.social_id) {
-        // Para Redes Sociales: Enviamos directo con el ID social
+      } else if (usuario.social_id) {
         if (mensajeTexto) {
-          await strapi.service('api::whatsapp.whatsapp').sendDirectMessage(idExterno, mensajeTexto);
+          await strapi.service('api::whatsapp.whatsapp').sendDirectMessage(usuario.social_id, mensajeTexto);
         }
       }
     } catch (error) {
