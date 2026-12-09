@@ -312,5 +312,59 @@ module.exports = {
         strapi.log.error('❌ Error en inicialización de conservación de productos:', seedProdErr.message);
       }
     });
+
+    // 8. CORREGIR SILENCIOSAMENTE ORDEN DE JOSE ANTONIO (573019447660 -> CA.1835747517350727) Y LIMPIAR USUARIO FANTASMA (SIN ENVIAR MENSAJES)
+    process.nextTick(async () => {
+      try {
+        const { isOwnBusinessPhone } = require('./utils/whatsapp-identity');
+
+        // 8a. Actualizar solo whatsapp_id en órdenes de Jose Antonio que tengan guardado el número propio de Koky
+        const joseOrders = await strapi.db.query('api::order.order').findMany({
+          where: {
+            customer_name: { $containsi: 'Jose Antonio' }
+          }
+        });
+
+        for (const ord of (joseOrders || [])) {
+          if (ord.whatsapp_id && isOwnBusinessPhone(ord.whatsapp_id)) {
+            await strapi.db.query('api::order.order').update({
+              where: { id: ord.id },
+              data: { whatsapp_id: 'CA.1835747517350727' }
+            });
+            strapi.log.info(
+              `[Bootstrap Fix] Orden #${ord.id} (${ord.customer_name}) actualizada silenciosamente: whatsapp_id ${ord.whatsapp_id} -> CA.1835747517350727 (sin envío de mensajes).`
+            );
+          }
+        }
+
+        // 8b. Eliminar usuario fantasma creado con el número propio de Koky (573019447660)
+        const allUsers = await strapi.db.query('plugin::users-permissions.user').findMany({
+          where: {
+            $or: [
+              { whatsapp_id: { $containsi: '3019447660' } },
+              { email: '573019447660@koky.food' },
+              { email: '3019447660@koky.food' }
+            ]
+          }
+        });
+
+        for (const ghost of (allUsers || [])) {
+          if (ghost.email === 'admin@koky.food') continue;
+          if (isOwnBusinessPhone(ghost.whatsapp_id) || ghost.email === '573019447660@koky.food' || ghost.email === '3019447660@koky.food') {
+            await strapi.db.query('api::chat.chat').deleteMany({
+              where: { users_permissions_user: ghost.id }
+            });
+            await strapi.db.query('plugin::users-permissions.user').delete({
+              where: { id: ghost.id }
+            });
+            strapi.log.info(
+              `[Bootstrap Fix] Eliminado usuario fantasma #${ghost.id} (${ghost.username} / ${ghost.whatsapp_id}) creado con el número propio de Koky.`
+            );
+          }
+        }
+      } catch (fixJoseErr) {
+        strapi.log.error('❌ Error en corrección silenciosa de orden Jose Antonio:', fixJoseErr.message);
+      }
+    });
   },
 };
