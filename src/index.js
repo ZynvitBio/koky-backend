@@ -182,7 +182,7 @@ module.exports = {
           '- Tofu Firme, Tofú Firme Ahumado y Tofú Rollo Ahumado: Guárdalos refrigerados en un recipiente hermético o bolsa sellada, TOTALMENTE SECOS (nunca los sumerjas en agua para no alterar su sabor ni firmeza). Duran de 5 a 6 días en nevera y también se pueden congelar en porciones.',
           '- Tofú Frito: Guárdalo refrigerado en un recipiente hermético seco (sin agua). Dura de 4 a 5 días en nevera y no se recomienda congelar; puedes calentarlo en airfryer o sartén para recuperar su textura crocante.',
           '- Tofú Hoja: Guárdalo refrigerado en un recipiente hermético o bolsa sellada, en seco (sin agua). Dura de 5 a 6 días en nevera y sí se puede congelar.',
-          '- Nata de Soya (Yuba): Por ser deshidratada puede durar meses en nevera (mantener bien cerrada y seca).'
+          '- Nata de Soya (Yuba): Por ser deshidratada se conserva fuera de la nevera, a temperatura ambiente en un lugar fresco y seco (alacena o despensa), bien cerrada y protegida de la humedad (no refrigerar). Dura varios meses.'
         ].join('\n');
 
         const conservationFaq = await strapi.documents('api::faq.faq').findFirst({
@@ -190,7 +190,12 @@ module.exports = {
           status: 'published'
         });
 
-        if (conservationFaq && conservationFaq.information && !conservationFaq.information.includes('TOTALMENTE SECO')) {
+        if (
+          conservationFaq &&
+          conservationFaq.information &&
+          (!conservationFaq.information.includes('TOTALMENTE SECO') ||
+            /nata de soya.*en nevera/i.test(conservationFaq.information))
+        ) {
           await strapi.documents('api::faq.faq').update({
             documentId: conservationFaq.documentId,
             data: { information: updatedConservationFaq }
@@ -220,9 +225,10 @@ module.exports = {
           '- Conservación: Refrigerado en recipiente hermético o bolsa sellada, en SECO (sin agua).',
           '- Duración: 5 a 6 días en nevera. Sí se puede congelar.',
           '5. NATA DE SOYA (YUBA):',
-          '- Conservación: Por ser deshidratada puede durar meses en nevera (mantener bien cerrada y seca).',
+          '- Conservación: Por ser deshidratada se conserva FUERA de la nevera, a temperatura ambiente en un lugar fresco y seco (alacena o despensa), bien cerrada y protegida de la humedad (NO guardar en nevera, porque la nevera genera humedad). Dura varios meses.',
           '6. LECHE DE SOYA:',
-          '- Conservación: Siempre refrigerada. Duración: 4 a 5 días en nevera.',
+          '- Entrega recién hecha (sin ruptura de cadena de frío): Sale directo de nuestra cocina a tu mesa sin pre-refrigerar, por eso puede llegar a temperatura ambiente o ligeramente tibia (nunca se rompió ninguna cadena de frío; solo refrigérala al recibirla).',
+          '- Conservación: Una vez refrigerada, dura 4 a 5 días en nevera.',
           '- Tip para alargar su vida útil: Hervirla y mezclarla en proporción 3 a 1 con agua, así se alarga de 4 a 5 días más refrigerada.'
         ].join('\n');
 
@@ -231,7 +237,13 @@ module.exports = {
           status: 'published'
         });
 
-        if (conservationRule && conservationRule.instruction && /TOF[UÚ]\s+SECO/i.test(conservationRule.instruction)) {
+        if (
+          conservationRule &&
+          conservationRule.instruction &&
+          (/TOF[UÚ]\s+SECO/i.test(conservationRule.instruction) ||
+            /nata de soya[\s\S]{0,140}en nevera/i.test(conservationRule.instruction) ||
+            !/cadena de fr[ií]o/i.test(conservationRule.instruction))
+        ) {
           await strapi.documents('api::kira-rule.kira-rule').update({
             documentId: conservationRule.documentId,
             data: { instruction: updatedConservationRule }
@@ -275,12 +287,12 @@ module.exports = {
             conservation: 'Conservación en nevera (5 a 6 días): Guárdalo refrigerado en un recipiente hermético o bolsa bien sellada, en seco (sin agua).\n\nCongelación: Sí se puede congelar bien sellado si deseas conservarlo por más tiempo.'
           },
           'nata-de-soya-yuba-bogota': {
-            shelfLife: 'Dura meses en nevera (producto deshidratado, mantener seco)',
-            conservation: 'Conservación en nevera (varios meses): Al ser un producto deshidratado, nuestra Nata de Soya (Yuba) puede durar meses en nevera. Mantenla siempre en su empaque o en un recipiente hermético bien cerrado, completamente seca y protegida de la humedad.'
+            shelfLife: 'Varios meses en lugar fresco y seco (producto deshidratado · No refrigerar)',
+            conservation: 'Conservación en lugar fresco y seco (varios meses): Al ser un producto deshidratado, nuestra Nata de Soya (Yuba) debe guardarse fuera de la nevera, a temperatura ambiente en un lugar fresco y seco (alacena o despensa), dentro de su empaque o en un recipiente hermético bien cerrado.\n\nImportante: No guardes la yuba en la nevera, ya que la humedad propia de la refrigeración puede humedecerla y afectar su conservación.'
           },
           'leche-de-soya-bogota': {
-            shelfLife: '4 a 5 días en nevera · Tip de hervido: +4 a 5 días adicionales',
-            conservation: 'Conservación en nevera (4 a 5 días): Debe mantenerse siempre refrigerada en su envase bien cerrado y consumirse en un plazo de 4 a 5 días. Agítala suavemente antes de servir.\n\nTip para alargar su vida útil (+4 a 5 días adicionales): Si deseas extender su duración, puedes hervirla y mezclarla en proporción 3 a 1 con agua (3 partes de leche de soya por 1 parte de agua). Una vez fría, refrigérala nuevamente bien tapada y te durará de 4 a 5 días más.'
+            shelfLife: '4 a 5 días en nevera · Directo de cocina (sin pre-refrigerar) · Refrigerar al recibir',
+            conservation: 'Entrega recién hecha (sin ruptura de cadena de frío): Nuestra Leche de Soya no se almacena ni se pre-refrigera: sale recién elaborada directo de nuestra cocina a tu mesa. Por eso puede llegar a temperatura ambiente o ligeramente tibia; nunca se rompió la cadena de frío, es señal de que está recién salida del taller. Solo refrigérala apenas la recibas.\n\nConservación en nevera (4 a 5 días): Una vez refrigerada en su envase bien cerrado, consúmela en un plazo de 4 a 5 días. Agítala suavemente antes de servir.\n\nTip para alargar su vida útil (+4 a 5 días adicionales): Si deseas extender su duración, puedes hervirla y mezclarla en proporción 3 a 1 con agua (3 partes de leche de soya por 1 parte de agua). Una vez fría, refrigérala nuevamente bien tapada y te durará de 4 a 5 días más.'
           }
         };
 
@@ -291,7 +303,17 @@ module.exports = {
               status: 'published'
             });
 
-            if (product && !product.shelfLife && !product.conservation) {
+            const needsYubaDryFix =
+              slug === 'nata-de-soya-yuba-bogota' &&
+              product &&
+              /en nevera/i.test(`${product.shelfLife || ''} ${product.conservation || ''}`);
+
+            const needsSoyMilkFreshFix =
+              slug === 'leche-de-soya-bogota' &&
+              product &&
+              !/cadena de fr[ií]o/i.test(`${product.shelfLife || ''} ${product.conservation || ''}`);
+
+            if (product && ((!product.shelfLife && !product.conservation) || needsYubaDryFix || needsSoyMilkFreshFix)) {
               await strapi.documents('api::product.product').update({
                 documentId: product.documentId,
                 data: {
