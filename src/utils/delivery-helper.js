@@ -192,8 +192,65 @@ function getDeliverySchedule(dateInput) {
   };
 }
 
+/**
+ * Calcula el siguiente día hábil real en Colombia a partir de mañana (ignorando el corte de las 8 PM),
+ * saltando sábados, domingos y festivos colombianos (fijos, Ley Emiliani y Pascua).
+ * Ideal para reprogramaciones de producción del día en curso.
+ */
+function getNextBusinessDayInfo(baseDate = new Date()) {
+  const dateObj = baseDate instanceof Date ? baseDate : new Date(baseDate || Date.now());
+  const formatter = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Bogota',
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+  });
+  const parts = formatter.formatToParts(dateObj);
+  const getVal = (type) => parseInt(parts.find((p) => p.type === type).value, 10);
+
+  const year = getVal('year');
+  const month = getVal('month') - 1;
+  const day = getVal('day');
+
+  const todayMidnight = new Date(year, month, day);
+  const targetDate = new Date(year, month, day);
+  targetDate.setDate(targetDate.getDate() + 1);
+
+  while (isWeekendOrHoliday(targetDate)) {
+    targetDate.setDate(targetDate.getDate() + 1);
+  }
+
+  const diffDays = Math.round(
+    (targetDate.getTime() - todayMidnight.getTime()) / (1000 * 60 * 60 * 24)
+  );
+  const dayNames = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+  const monthNames = [
+    'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
+    'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre',
+  ];
+
+  const dayName = dayNames[targetDate.getDay()];
+  const dayNumber = targetDate.getDate();
+  const monthName = monthNames[targetDate.getMonth()];
+  const dateStr = `${targetDate.getFullYear()}-${String(targetDate.getMonth() + 1).padStart(2, '0')}-${String(dayNumber).padStart(2, '0')}`;
+  const formatted =
+    diffDays === 1
+      ? `mañana ${dayName} ${dayNumber} de ${monthName}`
+      : `el próximo ${dayName} ${dayNumber} de ${monthName}`;
+
+  return {
+    dateStr,
+    formatted,
+    dayName,
+    dayNumber,
+    monthName,
+    diffDays,
+  };
+}
+
 module.exports = {
   getColombianHolidays,
   isWeekendOrHoliday,
   getDeliverySchedule,
+  getNextBusinessDayInfo,
 };

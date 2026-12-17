@@ -24,6 +24,8 @@ const {
   resolveOrCreateWhatsAppUser,
 } = require("../../../utils/whatsapp-identity");
 
+const { getNextBusinessDayInfo } = require("../../../utils/delivery-helper");
+
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_KEY);
 
 const model = genAI.getGenerativeModel(
@@ -662,7 +664,8 @@ function shouldTakeoverHuman(msgText) {
     "quiero hablar con alguien",
     "quiero un humano",
     "necesito ayuda de una persona",
-    "tengo una indicacion"
+    "tengo una indicacion",
+    "solicitar reintegro"
   ];
 
   return explicitPhrases.some(phrase => {
@@ -681,6 +684,18 @@ function isOrderLogisticsConfirmation(msgText) {
     .replace(/\s+/g, " ")
     .trim();
   return clean === "si todo correcto";
+}
+
+function isRescheduleAcceptance(msgText) {
+  if (!msgText) return false;
+  const clean = String(msgText)
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^\w\s]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  return clean === "si recibir ese dia";
 }
 
 function isRecipeRequest(msgText) {
@@ -2402,6 +2417,28 @@ module.exports = {
                 systemInteractiveResponse = confirmMsg;
                 isSystemInteractive = true;
                 await this.sendWhatsAppMessage(phone_number_id, from, confirmMsg);
+              } else if (!skipStateMachine && isKiraActive && isRescheduleAcceptance(rawText)) {
+                const latestOrder = await findLatestOrderForUser(from, user);
+                const nextBiz = getNextBusinessDayInfo(new Date());
+                if (latestOrder?.id) {
+                  try {
+                    await strapi.db.query("api::order.order").update({
+                      where: { id: latestOrder.id },
+                      data: { delivery_date: nextBiz.dateStr },
+                    });
+                    strapi.log.info(
+                      `[WhatsApp Reschedule] Cliente confirmó reprogramación. Orden #${latestOrder.id} movida a delivery_date=${nextBiz.dateStr}`
+                    );
+                  } catch (reschedErr) {
+                    strapi.log.error(`[WhatsApp Reschedule] Error actualizando delivery_date de orden #${latestOrder.id}: ${reschedErr.message}`);
+                  }
+                }
+                const orderLabel = latestOrder ? `Tu orden #${latestOrder.id}` : "Tu pedido";
+                const customerGreeting = waName && waName !== "Cliente Koky" ? `, ${waName}` : "";
+                const reschedMsg = `¡Muchas gracias por tu comprensión${customerGreeting}! ${orderLabel} quedó reservada con prioridad para entregarse recién hecha ${nextBiz.formatted}. Te avisaremos en cuanto salga a despacho.`;
+                systemInteractiveResponse = reschedMsg;
+                isSystemInteractive = true;
+                await this.sendWhatsAppMessage(phone_number_id, from, reschedMsg);
               }
 
 
@@ -3574,6 +3611,16 @@ Devuelve ÚNICAMENTE el mensaje mejorado final. No incluyas explicaciones, no in
         );
       }
 
+      // Auto-completar siguiente día hábil dinámico si se envía reprogramacion_produccion_pedido sin fecha en parameters[2]
+      if (templateName === 'reprogramacion_produccion_pedido') {
+        const nextBiz = getNextBusinessDayInfo(new Date());
+        parameters = [
+          parameters[0] || 'Cliente',
+          parameters[1] || String(orderId || ''),
+          parameters[2] || nextBiz.formatted,
+        ];
+      }
+
       // 1. Enviar la plantilla vía WhatsApp Meta Graph API
       const result = await strapi.service('api::whatsapp.whatsapp').sendTemplate(
         normalizedTarget,
@@ -3599,6 +3646,9 @@ Devuelve ÚNICAMENTE el mensaje mejorado final. No incluyas explicaciones, no in
         } else if (templateName === 'confirmacion_pedido_logistica') {
           const [cliente = 'Cliente', ordenId = '', direccion = 'tu dirección registrada'] = parameters;
           messageRecordText = `¡Pedido confirmado!\n\nHola ${cliente}, recibimos tu orden #${ordenId} en Koky Food y entra a nuestra cocina esta noche para prepararse fresca. 👨‍🍳\n\nPara programar el despacho de mañana a tu dirección (${direccion}) sin inconvenientes, por favor confírmanos tocando un botón abajo si los datos están bien o si debemos ajustar algún detalle.\n\n[🔘 Sí, todo correcto] [🔘 Tengo una indicación]`;
+        } else if (templateName === 'reprogramacion_produccion_pedido') {
+          const [cliente = 'Cliente', ordenId = '', fechaEntrega = getNextBusinessDayInfo(new Date()).formatted] = parameters;
+          messageRecordText = `Aviso importante\n\nHola ${cliente}, te escribimos con total sinceridad sobre tu orden #${ordenId}.\n\nPor una causa externa ajena a nuestra cocina, hoy no pudimos sacar la producción con la frescura que mereces. Te ofrecemos una sincera disculpa.\n\nTú decides cómo prefieres que lo resolvamos: te entregamos tu pedido prioritario y recién hecho ${fechaEntrega}, o te hacemos el reintegro inmediato de tu dinero.\n\nSi no alcanzas a responder, lo reservamos para ese día.\n\n[🔘 ✅ Sí, recibir ese día] [🔘 Solicitar reintegro]`;
         } else if (templateName === 'orden_en_cocina' || templateName === 'pedido_en_cocina') {
           const [cliente = 'Cliente', ordenId = ''] = parameters;
           messageRecordText = `👨‍🍳 ¡Tu pedido va rumbo a la cocina!\n\nHola ${cliente}, ¡esperamos que estés muy bien! 👨‍🍳\n\nTe confirmamos que tu orden #${ordenId} ya se encuentra en manos de nuestro equipo en cocina para ser preparada fresca esta noche. 🥣\n\nMañana hacia el mediodía te avisaremos cuando tu pedido recién elaborado salga de cocina y se programe su despacho hacia tu dirección. ¡Muchas gracias por tu confianza!`;
