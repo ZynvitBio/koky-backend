@@ -43,6 +43,26 @@ module.exports = {
       },
     },
     {
+      method: "GET",
+      path: "/orders/search",
+      handler: "order.searchOrders",
+      config: {
+        auth: false,
+        policies: [],
+        middlewares: [],
+      },
+    },
+    {
+      method: "GET",
+      path: "/orders/export-csv",
+      handler: "order.exportOrdersCsv",
+      config: {
+        auth: false,
+        policies: [],
+        middlewares: [],
+      },
+    },
+    {
       method: "POST",
       path: "/orders/:id/send-invoice-email",
       handler: "order.sendInvoiceEmailManually",

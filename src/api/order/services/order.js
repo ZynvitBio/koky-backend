@@ -6,6 +6,290 @@ const fs = require('fs');
 const path = require('path');
 const axios = require('axios');
 const { getDeliverySchedule } = require('../../../utils/delivery-helper');
+const { buildWhatsappIdVariants } = require('../../../utils/whatsapp-identity');
+
+const ALLOWED_PAYMENT_STATUSES = new Set(['PENDING', 'APPROVED', 'DECLINED', 'ERROR']);
+const ALLOWED_ORDER_STATUSES = new Set(['PENDING', 'PREPARING', 'READY', 'SHIPPED', 'DELIVERED', 'CANCELLED']);
+const SORT_COLUMN_MAP = {
+  createdAt: 'o.created_at',
+  created_at: 'o.created_at',
+  id: 'o.id',
+  total_amount: 'o.total_amount',
+  delivery_date: 'o.delivery_date',
+  customer_name: 'o.customer_name',
+};
+
+let cachedHasCustomerEmail = null;
+
+function escapeLike(value) {
+  return String(value || '').replace(/[\\%_]/g, '\\$&');
+}
+
+function parseListParam(value) {
+  if (!value) return [];
+  const rawList = Array.isArray(value) ? value : String(value).split(',');
+  return rawList.map((v) => String(v).trim()).filter(Boolean);
+}
+
+function parseExactOrderId(rawQuery) {
+  const match = String(rawQuery || '').trim().match(/^(?:#|koky[-_\s]*)?(\d+)$/i);
+  if (!match) return null;
+  const num = parseInt(match[1], 10);
+  if (!Number.isSafeInteger(num) || num <= 0 || num > 2147483647) return null;
+  return num;
+}
+
+function parseSortParam(sortParam) {
+  const raw = String(sortParam || 'createdAt:desc').trim();
+  const [fieldRaw, dirRaw] = raw.split(':');
+  const column = SORT_COLUMN_MAP[fieldRaw] || 'o.created_at';
+  const direction = String(dirRaw || 'desc').toLowerCase() === 'asc' ? 'asc' : 'desc';
+  return { column, direction };
+}
+
+function parseItemsArray(rawItems) {
+  if (!rawItems) return [];
+  if (Array.isArray(rawItems)) return rawItems;
+  if (typeof rawItems === 'string') {
+    try {
+      const parsed = JSON.parse(rawItems);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+  return [];
+}
+
+function formatDateBogota(dateValue) {
+  if (!dateValue) return '';
+  const date = new Date(dateValue);
+  if (Number.isNaN(date.getTime())) return '';
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Bogota',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  }).formatToParts(date);
+  const get = (type) => parts.find((p) => p.type === type)?.value || '';
+  return `${get('year')}-${get('month')}-${get('day')} ${get('hour')}:${get('minute')}:${get('second')}`;
+}
+
+function escapeCsvCell(value, { isNumeric = false } = {}) {
+  if (value === null || value === undefined) return '';
+  let str = String(value);
+  if (!isNumeric && /^[=+\-@\t\r]/.test(str)) {
+    str = `'${str}`;
+  }
+  if (/[",\r\n]/.test(str)) {
+    return `"${str.replace(/"/g, '""')}"`;
+  }
+  return str;
+}
+
+async function hasCustomerEmailColumn(knex) {
+  if (cachedHasCustomerEmail !== null) return cachedHasCustomerEmail;
+  try {
+    cachedHasCustomerEmail = await knex.schema.hasColumn('orders', 'customer_email');
+  } catch {
+    cachedHasCustomerEmail = false;
+  }
+  return cachedHasCustomerEmail;
+}
+
+function applyOrderFilters(qb, params, { isMysql, hasCustomerEmail }) {
+  const itemsTextExpr = isMysql ? 'LOWER(CAST(o.items AS CHAR))' : 'LOWER(CAST(o.items AS TEXT))';
+  const normalizedPhoneExpr =
+    "REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(COALESCE(o.whatsapp_id, ''), ' ', ''), '-', ''), '(', ''), ')', ''), '+', '')";
+  const normalizedUserPhoneExpr =
+    "REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(COALESCE(u.whatsapp_id, ''), ' ', ''), '-', ''), '(', ''), ')', ''), '+', '')";
+
+  const rawQ = String(params.q || '').trim();
+  const exactOrderId = parseExactOrderId(rawQ);
+
+  if (rawQ) {
+    const qLower = rawQ.toLowerCase();
+    const fullLike = `%${escapeLike(qLower)}%`;
+    const qDigits = rawQ.replace(/\D/g, '');
+    const phoneVariants = buildWhatsappIdVariants(rawQ);
+    const isPhoneLikeQuery = /^[\d+\s()-]+$/.test(rawQ) && qDigits.length >= 3;
+    const tokens = !isPhoneLikeQuery
+      ? qLower.split(/\s+/).filter(Boolean).slice(0, 6)
+      : [];
+
+    qb.where(function () {
+      // 1. Coincidencia exacta por ID de orden (#419, KOKY-419, 419)
+      if (exactOrderId !== null) {
+        this.orWhere('o.id', exactOrderId);
+      }
+
+      // 2. Búsqueda de teléfono flexible (con/sin +57, espacios, guiones y en usuario vinculado)
+      if (qDigits.length >= 3) {
+        if (phoneVariants.length > 0) {
+          this.orWhereIn('o.whatsapp_id', phoneVariants);
+        }
+        this.orWhereRaw(`${normalizedPhoneExpr} LIKE ?`, [`%${qDigits}%`]);
+        if (qDigits.startsWith('57') && qDigits.length >= 5) {
+          this.orWhereRaw(`${normalizedPhoneExpr} LIKE ?`, [`%${qDigits.slice(2)}%`]);
+        }
+        this.orWhereRaw(
+          `EXISTS (
+            SELECT 1 FROM up_users_order_lnk lnk
+            INNER JOIN up_users u ON u.id = lnk.user_id
+            WHERE lnk.order_id = o.id
+              AND (${normalizedUserPhoneExpr} LIKE ? OR LOWER(COALESCE(u.username, '')) LIKE ? OR LOWER(COALESCE(u.email, '')) LIKE ?)
+          )`,
+          [`%${qDigits}%`, fullLike, fullLike]
+        );
+      }
+
+      // 3. Coincidencia de frase completa en campos textuales y JSON de productos
+      this.orWhereRaw("LOWER(COALESCE(o.customer_name, '')) LIKE ?", [fullLike]);
+      if (hasCustomerEmail) {
+        this.orWhereRaw("LOWER(COALESCE(o.customer_email, '')) LIKE ?", [fullLike]);
+      }
+      this.orWhereRaw("LOWER(COALESCE(o.whatsapp_id, '')) LIKE ?", [fullLike]);
+      this.orWhereRaw("LOWER(COALESCE(o.wompi_reference, '')) LIKE ?", [fullLike]);
+      this.orWhereRaw("LOWER(COALESCE(o.cabify_parcel_id, '')) LIKE ?", [fullLike]);
+      this.orWhereRaw("LOWER(COALESCE(o.shipping_address, '')) LIKE ?", [fullLike]);
+      this.orWhereRaw("LOWER(COALESCE(o.shipping_notes, '')) LIKE ?", [fullLike]);
+      this.orWhereRaw("LOWER(COALESCE(o.document_id, '')) LIKE ?", [fullLike]);
+      this.orWhereRaw(`${itemsTextExpr} LIKE ?`, [fullLike]);
+
+      // 4. Búsqueda multi-palabra (ej. "maria duque" o "tofu ahumado"): todas las palabras deben aparecer en la orden
+      if (tokens.length > 1) {
+        this.orWhere(function () {
+          for (const token of tokens) {
+            const tokenLike = `%${escapeLike(token)}%`;
+            this.where(function () {
+              this.orWhereRaw("LOWER(COALESCE(o.customer_name, '')) LIKE ?", [tokenLike]);
+              if (hasCustomerEmail) {
+                this.orWhereRaw("LOWER(COALESCE(o.customer_email, '')) LIKE ?", [tokenLike]);
+              }
+              this.orWhereRaw("LOWER(COALESCE(o.whatsapp_id, '')) LIKE ?", [tokenLike]);
+              this.orWhereRaw("LOWER(COALESCE(o.wompi_reference, '')) LIKE ?", [tokenLike]);
+              this.orWhereRaw("LOWER(COALESCE(o.cabify_parcel_id, '')) LIKE ?", [tokenLike]);
+              this.orWhereRaw("LOWER(COALESCE(o.shipping_address, '')) LIKE ?", [tokenLike]);
+              this.orWhereRaw("LOWER(COALESCE(o.shipping_notes, '')) LIKE ?", [tokenLike]);
+              this.orWhereRaw(`${itemsTextExpr} LIKE ?`, [tokenLike]);
+            });
+          }
+        });
+      }
+    });
+  }
+
+  // Filtro dedicado por producto dentro del JSON items
+  const productQuery = String(params.product || '').trim().toLowerCase();
+  if (productQuery) {
+    const prodTokens = productQuery.split(/\s+/).filter(Boolean).slice(0, 6);
+    for (const token of prodTokens) {
+      qb.whereRaw(`${itemsTextExpr} LIKE ?`, [`%${escapeLike(token)}%`]);
+    }
+  }
+
+  // Filtro por estado de pago (soporta múltiples separados por coma; PENDING incluye NULL heredados)
+  const paymentStatuses = parseListParam(params.payment_status)
+    .map((s) => s.toUpperCase())
+    .filter((s) => ALLOWED_PAYMENT_STATUSES.has(s));
+  if (paymentStatuses.length > 0) {
+    const includesPending = paymentStatuses.includes('PENDING');
+    qb.where(function () {
+      this.whereIn('o.payment_status', paymentStatuses);
+      if (includesPending) {
+        this.orWhereNull('o.payment_status').orWhere('o.payment_status', '');
+      }
+    });
+  }
+
+  // Filtro por estado de orden (PENDING incluye NULL heredados)
+  const orderStatuses = parseListParam(params.order_status)
+    .map((s) => s.toUpperCase())
+    .filter((s) => ALLOWED_ORDER_STATUSES.has(s));
+  if (orderStatuses.length > 0) {
+    const includesPending = orderStatuses.includes('PENDING');
+    qb.where(function () {
+      this.whereIn('o.order_status', orderStatuses);
+      if (includesPending) {
+        this.orWhereNull('o.order_status').orWhere('o.order_status', '');
+      }
+    });
+  }
+
+  // Filtro por método de pago
+  const paymentMethods = parseListParam(params.payment_method).map((m) => m.toUpperCase());
+  if (paymentMethods.length > 0) {
+    qb.where(function () {
+      for (const method of paymentMethods) {
+        this.orWhereRaw("UPPER(COALESCE(o.payment_method, '')) = ?", [method]);
+      }
+    });
+  }
+
+  // Filtro por canal / fuente (source)
+  const sourceQuery = String(params.source || '').trim().toLowerCase();
+  if (sourceQuery) {
+    qb.whereRaw("LOWER(COALESCE(o.source, '')) LIKE ?", [`%${escapeLike(sourceQuery)}%`]);
+  }
+
+  // Rango por fecha de creación (interpretando YYYY-MM-DD en zona horaria Colombia UTC-5)
+  const dateFrom = String(params.date_from || '').trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(dateFrom)) {
+    const startDate = new Date(`${dateFrom}T00:00:00.000-05:00`);
+    if (!Number.isNaN(startDate.getTime())) {
+      qb.where('o.created_at', '>=', startDate);
+    }
+  }
+
+  const dateTo = String(params.date_to || '').trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(dateTo)) {
+    const endDate = new Date(`${dateTo}T23:59:59.999-05:00`);
+    if (!Number.isNaN(endDate.getTime())) {
+      qb.where('o.created_at', '<=', endDate);
+    }
+  }
+
+  // Rango por fecha de entrega (columna DATE YYYY-MM-DD)
+  const deliveryFrom = String(params.delivery_from || '').trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(deliveryFrom)) {
+    qb.where('o.delivery_date', '>=', deliveryFrom);
+  }
+
+  const deliveryTo = String(params.delivery_to || '').trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(deliveryTo)) {
+    qb.where('o.delivery_date', '<=', deliveryTo);
+  }
+
+  // Filtro por presencia de guía / paquete Cabify
+  const hasParcel = String(params.has_parcel || '').trim().toLowerCase();
+  if (hasParcel === 'true') {
+    qb.whereNotNull('o.cabify_parcel_id').where('o.cabify_parcel_id', '!=', '');
+  } else if (hasParcel === 'false') {
+    qb.where(function () {
+      this.whereNull('o.cabify_parcel_id').orWhere('o.cabify_parcel_id', '');
+    });
+  }
+
+  // Filtro por monto mínimo / máximo
+  if (params.min_amount !== undefined && params.min_amount !== '') {
+    const minAmount = Number(params.min_amount);
+    if (!Number.isNaN(minAmount)) {
+      qb.where('o.total_amount', '>=', minAmount);
+    }
+  }
+  if (params.max_amount !== undefined && params.max_amount !== '') {
+    const maxAmount = Number(params.max_amount);
+    if (!Number.isNaN(maxAmount)) {
+      qb.where('o.total_amount', '<=', maxAmount);
+    }
+  }
+
+  return { exactOrderId };
+}
 
 module.exports = createCoreService('api::order.order', ({ strapi }) => ({
   async generateInvoicePDF(order, options = {}) {
@@ -468,5 +752,220 @@ module.exports = createCoreService('api::order.order', ({ strapi }) => ({
       strapi.log.error(`[sendInvoiceEmail] Error enviando email: ${err.response ? JSON.stringify(err.response.data) : err.message}`);
       throw err;
     }
+  },
+
+  async searchOrders(params = {}) {
+    const knex = strapi.db.connection;
+    const clientName = String(knex?.client?.config?.client || 'mysql').toLowerCase();
+    const isMysql = clientName.includes('mysql');
+    const hasCustomerEmail = await hasCustomerEmailColumn(knex);
+
+    const parsedPage = parseInt(params.page, 10);
+    const parsedPageSize = parseInt(params.pageSize, 10);
+    const page = Number.isFinite(parsedPage) && parsedPage > 0 ? parsedPage : 1;
+    const pageSize = Number.isFinite(parsedPageSize) && parsedPageSize > 0
+      ? Math.min(parsedPageSize, 100)
+      : 20;
+    const { column: sortColumn, direction: sortDirection } = parseSortParam(params.sort);
+
+    // 1. Totales (conteo y suma de monto total con los filtros aplicados)
+    const statsQuery = knex('orders as o');
+    const { exactOrderId } = applyOrderFilters(statsQuery, params, { isMysql, hasCustomerEmail });
+    const statsRow = await statsQuery
+      .count({ total: 'o.id' })
+      .sum({ totalAmount: 'o.total_amount' })
+      .first();
+
+    const total = Number(statsRow?.total || 0);
+    const totalAmount = Number(statsRow?.totalAmount || 0);
+    const pageCount = total === 0 ? 1 : Math.ceil(total / pageSize);
+    const safePage = Math.min(page, pageCount);
+    const offset = (safePage - 1) * pageSize;
+
+    if (total === 0) {
+      return {
+        data: [],
+        meta: {
+          pagination: {
+            page: 1,
+            pageSize,
+            pageCount: 1,
+            total: 0,
+          },
+          summary: {
+            totalAmount: 0,
+          },
+        },
+      };
+    }
+
+    // 2. Obtener IDs de la página actual respetando prioridad de ID exacto y orden solicitado
+    const idsQuery = knex('orders as o').select('o.id');
+    applyOrderFilters(idsQuery, params, { isMysql, hasCustomerEmail });
+
+    if (exactOrderId !== null) {
+      idsQuery.orderByRaw('CASE WHEN o.id = ? THEN 0 ELSE 1 END ASC', [exactOrderId]);
+    }
+    idsQuery.orderBy(sortColumn, sortDirection);
+    if (sortColumn !== 'o.id') {
+      idsQuery.orderBy('o.id', 'desc');
+    }
+    idsQuery.limit(pageSize).offset(offset);
+
+    const idRows = await idsQuery;
+    const orderedIds = idRows.map((row) => row.id);
+
+    if (orderedIds.length === 0) {
+      return {
+        data: [],
+        meta: {
+          pagination: {
+            page: safePage,
+            pageSize,
+            pageCount,
+            total,
+          },
+          summary: {
+            totalAmount,
+          },
+        },
+      };
+    }
+
+    // 3. Hidratar registros completos en el formato nativo de Strapi (incluyendo invoice_pdf y documentId)
+    const hydrated = await strapi.db.query('api::order.order').findMany({
+      where: { id: { $in: orderedIds } },
+      populate: ['invoice_pdf'],
+    });
+
+    const byId = new Map(hydrated.map((order) => [order.id, order]));
+    const data = orderedIds.map((id) => byId.get(id)).filter(Boolean);
+
+    return {
+      data,
+      meta: {
+        pagination: {
+          page: safePage,
+          pageSize,
+          pageCount,
+          total,
+        },
+        summary: {
+          totalAmount,
+        },
+      },
+    };
+  },
+
+  async exportOrdersCSV(params = {}) {
+    const knex = strapi.db.connection;
+    const clientName = String(knex?.client?.config?.client || 'mysql').toLowerCase();
+    const isMysql = clientName.includes('mysql');
+    const hasCustomerEmail = await hasCustomerEmailColumn(knex);
+    const { column: sortColumn, direction: sortDirection } = parseSortParam(params.sort);
+
+    const maxExportRows = 10000;
+    const idsQuery = knex('orders as o').select('o.id');
+    const { exactOrderId } = applyOrderFilters(idsQuery, params, { isMysql, hasCustomerEmail });
+
+    if (exactOrderId !== null) {
+      idsQuery.orderByRaw('CASE WHEN o.id = ? THEN 0 ELSE 1 END ASC', [exactOrderId]);
+    }
+    idsQuery.orderBy(sortColumn, sortDirection);
+    if (sortColumn !== 'o.id') {
+      idsQuery.orderBy('o.id', 'desc');
+    }
+    idsQuery.limit(maxExportRows);
+
+    const idRows = await idsQuery;
+    const orderedIds = idRows.map((row) => row.id);
+
+    // Hidratar en bloques de 500 para mantener consultas livianas
+    const byId = new Map();
+    const chunkSize = 500;
+    for (let i = 0; i < orderedIds.length; i += chunkSize) {
+      const chunk = orderedIds.slice(i, i + chunkSize);
+      const rows = await strapi.db.query('api::order.order').findMany({
+        where: { id: { $in: chunk } },
+        populate: ['invoice_pdf'],
+      });
+      for (const row of rows) {
+        byId.set(row.id, row);
+      }
+    }
+
+    const orders = orderedIds.map((id) => byId.get(id)).filter(Boolean);
+
+    const headers = [
+      'ID Orden',
+      'Factura',
+      'Fecha Creacion (Bogota)',
+      'Fecha Entrega',
+      'Cliente',
+      'Telefono / WhatsApp',
+      'Correo',
+      'Subtotal Productos',
+      'Costo Envio',
+      'Total',
+      'Metodo Pago',
+      'Estado Pago',
+      'Estado Orden',
+      'Canal',
+      'Referencia Wompi',
+      'ID Paquete Cabify',
+      'Direccion Envio',
+      'Notas Envio',
+      'Productos',
+      'URL Factura PDF',
+    ];
+
+    const lines = [headers.map((h) => escapeCsvCell(h)).join(',')];
+
+    for (const order of orders) {
+      const items = parseItemsArray(order.items);
+      let subtotal = 0;
+      const productsList = [];
+      for (const item of items) {
+        const qty = Number(item?.quantity) || 1;
+        const price = Number(item?.price) || 0;
+        subtotal += qty * price;
+        if (item?.name) {
+          productsList.push(`${qty}x ${item.name}`);
+        }
+      }
+      const totalAmount = Number(order.total_amount) || 0;
+      const shippingCost = items.length > 0 ? Math.max(0, totalAmount - subtotal) : 0;
+      const cleanPhone = order.whatsapp_id ? String(order.whatsapp_id).replace(/^\+/, '') : '';
+
+      const row = [
+        escapeCsvCell(order.id, { isNumeric: true }),
+        escapeCsvCell(`KOKY-${order.id}`),
+        escapeCsvCell(formatDateBogota(order.createdAt)),
+        escapeCsvCell(order.delivery_date || ''),
+        escapeCsvCell(order.customer_name || ''),
+        escapeCsvCell(cleanPhone),
+        escapeCsvCell(order.customer_email || ''),
+        escapeCsvCell(subtotal, { isNumeric: true }),
+        escapeCsvCell(shippingCost, { isNumeric: true }),
+        escapeCsvCell(totalAmount, { isNumeric: true }),
+        escapeCsvCell(order.payment_method || ''),
+        escapeCsvCell(order.payment_status || 'PENDING'),
+        escapeCsvCell(order.order_status || 'PENDING'),
+        escapeCsvCell(order.source || ''),
+        escapeCsvCell(order.wompi_reference || ''),
+        escapeCsvCell(order.cabify_parcel_id || ''),
+        escapeCsvCell(order.shipping_address || ''),
+        escapeCsvCell(order.shipping_notes || ''),
+        escapeCsvCell(productsList.join(' | ')),
+        escapeCsvCell(order.invoice_pdf?.url || ''),
+      ];
+      lines.push(row.join(','));
+    }
+
+    // BOM UTF-8 para que Microsoft Excel abra tildes y ñ correctamente
+    return {
+      csv: `\uFEFF${lines.join('\r\n')}`,
+      count: orders.length,
+    };
   }
 }));

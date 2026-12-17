@@ -388,5 +388,40 @@ module.exports = {
         strapi.log.error('❌ Error en corrección silenciosa de orden Jose Antonio:', fixJoseErr.message);
       }
     });
+
+    // 9. ASEGURAR ÍNDICES DE BÚSQUEDA EN LA TABLA ORDERS (MYSQL)
+    process.nextTick(async () => {
+      try {
+        const knex = strapi.db?.connection;
+        const clientName = String(knex?.client?.config?.client || '').toLowerCase();
+        if (!knex || !clientName.includes('mysql')) return;
+
+        const targetIndexes = [
+          { name: 'idx_orders_created_at', column: 'created_at' },
+          { name: 'idx_orders_delivery_date', column: 'delivery_date' },
+          { name: 'idx_orders_whatsapp_id', column: 'whatsapp_id' },
+          { name: 'idx_orders_wompi_reference', column: 'wompi_reference' },
+          { name: 'idx_orders_payment_status', column: 'payment_status' },
+          { name: 'idx_orders_order_status', column: 'order_status' },
+        ];
+
+        const [existingRows] = await knex.raw(
+          `SELECT DISTINCT INDEX_NAME AS indexName
+           FROM information_schema.STATISTICS
+           WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'orders'`
+        );
+        const existingNames = new Set((existingRows || []).map((r) => r.indexName || r.INDEX_NAME));
+
+        for (const idx of targetIndexes) {
+          if (existingNames.has(idx.name)) continue;
+          const colExists = await knex.schema.hasColumn('orders', idx.column);
+          if (!colExists) continue;
+          await knex.raw(`CREATE INDEX \`${idx.name}\` ON \`orders\` (\`${idx.column}\`)`);
+          strapi.log.info(`[Bootstrap Orders] Índice creado: ${idx.name} (${idx.column})`);
+        }
+      } catch (idxErr) {
+        strapi.log.warn(`[Bootstrap Orders] No se pudieron verificar/crear índices: ${idxErr.message}`);
+      }
+    });
   },
 };

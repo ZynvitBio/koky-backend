@@ -9,6 +9,74 @@ const {
   resolveOrCreateWhatsAppUser,
 } = require("../../../utils/whatsapp-identity");
 
+async function ensureOrderReadAccess(strapi, ctx) {
+  try {
+    // 1. Permitir si ya llegó autenticado por API Token de Strapi
+    if (ctx.state?.auth?.strategy?.name === "api-token") {
+      return { ok: true };
+    }
+
+    const authHeader = ctx.request?.headers?.authorization || "";
+    if (!authHeader || !authHeader.toLowerCase().startsWith("bearer ")) {
+      ctx.unauthorized("Token de autenticación requerido.");
+      return { ok: false };
+    }
+
+    const jwtService = strapi.plugin("users-permissions")?.service("jwt");
+    if (!jwtService) {
+      ctx.internalServerError("Servicio de autenticación no disponible.");
+      return { ok: false };
+    }
+
+    let decoded = null;
+    try {
+      decoded = await jwtService.getToken(ctx);
+    } catch (tokenErr) {
+      ctx.unauthorized("Token de autenticación inválido o expirado.");
+      return { ok: false };
+    }
+
+    if (!decoded?.id) {
+      ctx.unauthorized("Token de autenticación inválido.");
+      return { ok: false };
+    }
+
+    const user = await strapi.db.query("plugin::users-permissions.user").findOne({
+      where: { id: decoded.id },
+      populate: ["role"],
+    });
+
+    if (!user || user.blocked) {
+      ctx.unauthorized("Usuario no autorizado o bloqueado.");
+      return { ok: false };
+    }
+
+    if (!user.role?.id) {
+      ctx.forbidden("El usuario no tiene un rol válido asignado.");
+      return { ok: false };
+    }
+
+    // Verificar que el rol del usuario tiene permiso de lectura sobre órdenes (api::order.order.find)
+    const permission = await strapi.db.query("plugin::users-permissions.permission").findOne({
+      where: {
+        action: "api::order.order.find",
+        role: user.role.id,
+      },
+    });
+
+    if (!permission) {
+      ctx.forbidden("No tienes permisos para consultar órdenes.");
+      return { ok: false };
+    }
+
+    return { ok: true, user };
+  } catch (err) {
+    strapi.log.error(`[Order Auth] Error verificando permisos: ${err.message}`);
+    ctx.unauthorized("No se pudo verificar la autenticación.");
+    return { ok: false };
+  }
+}
+
 module.exports = createCoreController("api::order.order", ({ strapi }) => ({
   async wompiWebhook(ctx) {
     try {
@@ -437,6 +505,42 @@ module.exports = createCoreController("api::order.order", ({ strapi }) => ({
     } catch (err) {
       strapi.log.error(`[sendInvoiceEmailManually] Error: ${err.message}`);
       return ctx.internalServerError(err.message);
+    }
+  },
+
+  async searchOrders(ctx) {
+    const auth = await ensureOrderReadAccess(strapi, ctx);
+    if (!auth.ok) return;
+
+    try {
+      const result = await strapi.service("api::order.order").searchOrders(ctx.query || {});
+      return ctx.send(result);
+    } catch (err) {
+      strapi.log.error(`[searchOrders] Error: ${err.message}`);
+      return ctx.internalServerError("Error consultando las órdenes.");
+    }
+  },
+
+  async exportOrdersCsv(ctx) {
+    const auth = await ensureOrderReadAccess(strapi, ctx);
+    if (!auth.ok) return;
+
+    try {
+      const { csv } = await strapi.service("api::order.order").exportOrdersCSV(ctx.query || {});
+      const today = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "America/Bogota",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      }).format(new Date());
+
+      ctx.set("Content-Type", "text/csv; charset=utf-8");
+      ctx.set("Content-Disposition", `attachment; filename="ordenes-koky-${today}.csv"`);
+      ctx.set("Cache-Control", "no-store");
+      ctx.body = csv;
+    } catch (err) {
+      strapi.log.error(`[exportOrdersCsv] Error: ${err.message}`);
+      return ctx.internalServerError("Error exportando las órdenes a CSV.");
     }
   },
 }));
