@@ -78,13 +78,22 @@ async function runReelRenderer({ recipeId, videoFileName, videoUrl }) {
   // Si ya fue renderizado previamente en este servidor y pesa > 1MB, reutilizarlo o regenerarlo
   let inputVideoPath = null;
 
-  // 1. Intentar buscar en carpeta local Koky_Videos_Finales (si existe en entorno local Windows)
-  const localRawDir = path.resolve(process.cwd(), '..', 'Koky_Videos_Finales');
-  if (fs.existsSync(localRawDir) && recipeId) {
-    const files = fs.readdirSync(localRawDir);
-    const matchFile = files.find(f => f.startsWith(`${paddedId}_`) && f.endsWith('.mp4'));
-    if (matchFile) {
-      inputVideoPath = path.join(localRawDir, matchFile);
+  // 1. Intentar buscar en carpetas locales Koky_Videos_Finales o 2dos100 (si existen en entorno local Windows)
+  const localDirs = [
+    path.resolve(process.cwd(), '..', 'Koky_Videos_Finales'),
+    path.resolve(process.cwd(), '..', '2dos100')
+  ];
+  if (recipeId) {
+    for (const localRawDir of localDirs) {
+      if (!fs.existsSync(localRawDir)) continue;
+      const files = fs.readdirSync(localRawDir);
+      const matchFile = files.find(
+        f => (f.startsWith(`${paddedId}_`) || f.startsWith(`${Number(recipeId)}_`)) && f.endsWith('.mp4')
+      );
+      if (matchFile) {
+        inputVideoPath = path.join(localRawDir, matchFile);
+        break;
+      }
     }
   }
 
@@ -188,11 +197,17 @@ async function syncInstagramPostsFromMeta(strapi, force = false) {
     const catalog = JSON.parse(fs.readFileSync(catalogPath, 'utf8'));
 
     const igUserId = await getInstagramBusinessId(token);
-    const res = await axios.get(
-      `https://graph.facebook.com/v21.0/${igUserId}/media?fields=id,caption,media_type,timestamp,permalink&limit=100&access_token=${token}`,
-      { timeout: 12000 }
-    );
-    const mediaList = res.data?.data || [];
+    const mediaList = [];
+    let nextUrl = `https://graph.facebook.com/v21.0/${igUserId}/media?fields=id,caption,media_type,timestamp,permalink&limit=100&access_token=${token}`;
+    let pageCount = 0;
+    while (nextUrl && pageCount < 3) {
+      const res = await axios.get(nextUrl, { timeout: 12000 });
+      if (Array.isArray(res.data?.data)) {
+        mediaList.push(...res.data.data);
+      }
+      nextUrl = res.data?.paging?.next || null;
+      pageCount++;
+    }
 
     // Obtener posts existentes en Strapi
     let existingPosts = [];

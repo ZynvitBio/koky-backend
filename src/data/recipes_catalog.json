@@ -1,6 +1,7 @@
 [
   {
     "id": 1,
+    "slug": "rollo-gourmet-de-tofu-hoja-con-champinones-al-vino-blanco",
     "title": "Rollo Gourmet de Tofú Hoja con Champiñones al Vino Blanco",
     "category": "tomo3",
     "product": "Tofú Hoja Koky ($32.000 COP)",
@@ -8,6 +9,7 @@
   },
   {
     "id": 2,
+    "slug": "tallarines-de-tofu-hoja-al-wok-estilo-pad-thai",
     "title": "Tallarines de Tofú Hoja al Wok estilo Pad Thai",
     "category": "tomo3",
     "product": "Tofú Hoja Koky ($32.000 COP)",
@@ -15,6 +17,7 @@
   },
   {
     "id": 3,
+    "slug": "canelones-rusticos-de-tofu-hoja-gratinados-con-espinaca",
     "title": "Canelones Rústicos de Tofú Hoja Gratinados con Espinaca",
     "category": "tomo3",
     "product": "Tofú Hoja Koky ($32.000 COP)",
@@ -22,6 +25,7 @@
   },
   {
     "id": 4,
+    "slug": "rollitos-primavera-imperiales-de-tofu-hoja-al-airfryer",
     "title": "Rollitos Primavera Imperiales de Tofú Hoja al Airfryer",
     "category": "tomo4",
     "product": "Tofú Hoja Koky ($32.000 COP)",
@@ -29,6 +33,7 @@
   },
   {
     "id": 5,
+    "slug": "saquitos-o-dumplings-de-tofu-hoja-en-caldo-oriental",
     "title": "Saquitos o Dumplings de Tofú Hoja en Caldo Oriental",
     "category": "tomo2",
     "product": "Tofú Hoja Koky ($32.000 COP)",
@@ -36,6 +41,7 @@
   },
   {
     "id": 6,
+    "slug": "tofu-frio-hiya-yakko-tradicional-con-ajonjoli-y-cebollin",
     "title": "Tofu Frío Hiya-yakko Tradicional con Ajonjolí y Cebollín",
     "category": "tomo1",
     "product": "Tofu Semi Duro Koky ($16.800 COP)",
@@ -43,6 +49,7 @@
   },
   {
     "id": 7,
+    "slug": "mayonesa-casera-cremosa-de-tofu-y-limon",
     "title": "Mayonesa Casera Cremosa de Tofu y Limón",
     "category": "tomo1",
     "product": "Tofu Semi Duro Koky ($16.800 COP)",
@@ -50,6 +57,7 @@
   },
   {
     "id": 8,
+    "slug": "tofu-guacamole-proteico-para-picadas",
     "title": "Tofu Guacamole Proteico para Picadas",
     "category": "tomo1",
     "product": "Tofu Semi Duro Koky ($16.800 COP)",
@@ -57,6 +65,7 @@
   },
   {
     "id": 9,
+    "slug": "salsa-tartara-ligera-de-tofu-con-encurtidos",
     "title": "Salsa Tártara Ligera de Tofu con Encurtidos",
     "category": "tomo1",
     "product": "Tofu Semi Duro Koky ($16.800 COP)",
@@ -64,6 +73,7 @@
   },
   {
     "id": 10,
+    "slug": "queso-crema-untable-de-tofu-con-finas-hierbas",
     "title": "Queso Crema Untable de Tofu con Finas Hierbas",
     "category": "tomo1",
     "product": "Tofu Semi Duro Koky ($16.800 COP)",
@@ -71,6 +81,7 @@
   },
   {
     "id": 11,
+    "slug": "crema-agria-de-tofu-estilo-suero-costeno-fit",
     "title": "Crema Agria de Tofu (Estilo Suero Costeño Fit)",
     "category": "tomo1",
     "product": "Tofu Semi Duro Koky ($16.800 COP)",
@@ -78,6 +89,7 @@
   },
   {
     "id": 12,
+    "slug": "tofu-dulce-crujiente-caramelizado",
     "title": "Tofu Dulce Crujiente Caramelizado",
     "category": "tomo3",
     "product": "Tofu Firme Koky ($24.000 COP)",
@@ -85,6 +97,7 @@
   },
   {
     "id": 13,
+    "slug": "sandwich-de-tofu-dorado-y-queso-fundido",
     "title": "Sándwich de Tofu Dorado y Queso Fundido",
     "category": "tomo4",
     "product": "Tofu Firme Koky ($24.000 COP)",
@@ -92,6 +105,7 @@
   },
   {
     "id": 14,
+    "slug": "hamburguesas-artesanales-de-tofu-y-champinones",
     "title": "Hamburguesas Artesanales de Tofu y Champiñones",
     "category": "tomo3",
     "product": "Tofu Firme Koky ($24.000 COP)",
@@ -99,6 +113,7 @@
   },
   {
     "id": 15,
+    "slug": "albondigas-italianas-de-tofu-en-salsa-pomodoro",
     "title": "Albóndigas Italianas de Tofu en Salsa Pomodoro",
     "category": "tomo3",
     "product": "Tofu Firme Koky ($24.000 COP)",
@@ -106,6 +121,7 @@
   },
   {
     "id": 16,
+    "slug": "tofu-salteado-al-wok-con-brotes-y-verduras",
     "title": "Tofu Salteado al Wok con Brotes y Verduras",
     "category": "tomo3",
     "product": "Tofu Firme Koky ($24.000 COP)",
@@ -113,6 +129,7 @@
   },
   {
     "id": 17,
+    "slug": "ensalada-fresca-de-tofu-frito-agridulce",
     "title": "Ensalada Fresca de Tofu Frito Agridulce",
     "category": "tomo1",
     "product": "Tofú Frito Koky ($32.000 COP)",
@@ -120,6 +137,7 @@
   },
   {
     "id": 18,
+    "slug": "tofu-frito-glaseado-sobre-arroz-caldoso",
     "title": "Tofu Frito Glaseado sobre Arroz Caldoso",
     "category": "tomo2",
     "product": "Tofú Frito Koky ($32.000 COP)",
@@ -127,6 +145,7 @@
   },
   {
     "id": 19,
+    "slug": "aderezo-tradicional-de-miso-y-ajonjoli-tostado-con-tofu-frito",
     "title": "Aderezo Tradicional de Miso y Ajonjolí Tostado con Tofú Frito",
     "category": "tomo1",
     "product": "Tofú Frito Koky ($32.000 COP)",
@@ -134,6 +153,7 @@
   },
   {
     "id": 20,
+    "slug": "tofu-firme-a-la-parrilla-con-salsa-cremosa-de-miso-y-ajo",
     "title": "Tofu Firme a la Parrilla con Salsa Cremosa de Miso y Ajo",
     "category": "tomo3",
     "product": "Tofu Firme Koky ($24.000 COP)",
@@ -141,6 +161,7 @@
   },
   {
     "id": 21,
+    "slug": "rollitos-crujientes-de-nata-de-soya-y-champinones",
     "title": "Rollitos Crujientes de Nata de Soya y Champiñones",
     "category": "tomo3",
     "product": "Nata de Soya (Yuba) Koky ($29.000 COP)",
@@ -148,6 +169,7 @@
   },
   {
     "id": 22,
+    "slug": "tallarines-de-nata-de-soya-al-wok-con-vegetales",
     "title": "Tallarines de Nata de Soya al Wok con Vegetales",
     "category": "tomo3",
     "product": "Nata de Soya (Yuba) Koky ($29.000 COP)",
@@ -155,6 +177,7 @@
   },
   {
     "id": 23,
+    "slug": "sopa-oriental-de-nata-de-soya-y-jengibre",
     "title": "Sopa Oriental de Nata de Soya y Jengibre",
     "category": "tomo2",
     "product": "Nata de Soya (Yuba) Koky ($29.000 COP)",
@@ -162,6 +185,7 @@
   },
   {
     "id": 24,
+    "slug": "nata-de-soya-salteada-con-vainitas-y-ajo",
     "title": "Nata de Soya Salteada con Vainitas y Ajo",
     "category": "tomo3",
     "product": "Nata de Soya (Yuba) Koky ($29.000 COP)",
@@ -169,6 +193,7 @@
   },
   {
     "id": 25,
+    "slug": "ensalada-fria-de-nata-de-soya-con-pepino-y-vinagreta",
     "title": "Ensalada Fría de Nata de Soya con Pepino y Vinagreta",
     "category": "tomo1",
     "product": "Nata de Soya (Yuba) Koky ($29.000 COP)",
@@ -176,6 +201,7 @@
   },
   {
     "id": 26,
+    "slug": "stroganoff-cremoso-de-tofu-seco-ahumado-y-champinones",
     "title": "Stroganoff Cremoso de Tofú Seco Ahumado y Champiñones",
     "category": "tomo3",
     "product": "Tofú Seco Ahumado Koky ($28.000 COP)",
@@ -183,6 +209,7 @@
   },
   {
     "id": 27,
+    "slug": "cazuela-campesina-de-tofu-ahumado-con-maiz-tierno",
     "title": "Cazuela Campesina de Tofú Ahumado con Maíz Tierno",
     "category": "tomo2",
     "product": "Tofú Seco Ahumado Koky ($28.000 COP)",
@@ -190,6 +217,7 @@
   },
   {
     "id": 28,
+    "slug": "brochetas-parrilleras-de-tofu-rollo-ahumado-y-vegetales",
     "title": "Brochetas Parrilleras de Tofú Rollo Ahumado y Vegetales",
     "category": "tomo3",
     "product": "Tofú Rollo Ahumado Koky ($35.000 COP)",
@@ -197,6 +225,7 @@
   },
   {
     "id": 29,
+    "slug": "canapes-de-tofu-ahumado-con-aguacate-y-tomate-cherry",
     "title": "Canapés de Tofú Ahumado con Aguacate y Tomate Cherry",
     "category": "tomo1",
     "product": "Tofú Seco Ahumado Koky ($28.000 COP)",
@@ -204,6 +233,7 @@
   },
   {
     "id": 30,
+    "slug": "tofu-ahumado-misozuke-macerado-tradicional-en-miso",
     "title": "Tofu Ahumado Misozuke (Macerado Tradicional en Miso)",
     "category": "tomo1",
     "product": "Tofú Seco Ahumado Koky ($28.000 COP)",
@@ -211,6 +241,7 @@
   },
   {
     "id": 31,
+    "slug": "perico-criollo-de-tofu-scramble-proteico-colombiano",
     "title": "Perico Criollo de Tofu (Scramble Proteico Colombiano)",
     "category": "tomo4",
     "product": "Tofu Firme Koky ($24.000 COP)",
@@ -218,6 +249,7 @@
   },
   {
     "id": 32,
+    "slug": "curry-cremoso-de-tofu-firme-con-manzana-y-vegetales",
     "title": "Curry Cremoso de Tofu Firme con Manzana y Vegetales",
     "category": "tomo3",
     "product": "Tofu Firme Koky ($24.000 COP)",
@@ -225,6 +257,7 @@
   },
   {
     "id": 33,
+    "slug": "nuggets-crocantes-de-tofu-firme-al-airfryer",
     "title": "Nuggets Crocantes de Tofu Firme al Airfryer",
     "category": "tomo4",
     "product": "Tofu Firme Koky ($24.000 COP)",
@@ -232,6 +265,7 @@
   },
   {
     "id": 34,
+    "slug": "okonomi-yaki-tortitas-japonesas-de-tofu-y-col",
     "title": "Okonomi-yaki: Tortitas Japonesas de Tofu y Col",
     "category": "tomo4",
     "product": "Tofu Firme Koky ($24.000 COP)",
@@ -239,6 +273,7 @@
   },
   {
     "id": 35,
+    "slug": "yakisoba-casero-fideos-salteados-con-tofu-firme",
     "title": "Yakisoba Casero: Fideos Salteados con Tofu Firme",
     "category": "tomo4",
     "product": "Tofu Firme Koky ($24.000 COP)",
@@ -246,6 +281,7 @@
   },
   {
     "id": 36,
+    "slug": "mousse-fit-de-chocolate-oscuro-y-tofu-semi-duro",
     "title": "Mousse Fit de Chocolate Oscuro y Tofu Semi Duro",
     "category": "tomo5",
     "product": "Tofu Semi Duro Koky ($16.800 COP)",
@@ -253,6 +289,7 @@
   },
   {
     "id": 37,
+    "slug": "ensalada-cesar-proteica-con-croutons-de-tofu-frito",
     "title": "Ensalada César Proteica con Croutons de Tofú Frito",
     "category": "tomo1",
     "product": "Tofú Frito Koky ($32.000 COP)",
@@ -260,6 +297,7 @@
   },
   {
     "id": 38,
+    "slug": "dip-cremoso-de-tofu-semi-duro-y-espinacas-gratinado",
     "title": "Dip Cremoso de Tofu Semi Duro y Espinacas Gratinado",
     "category": "tomo1",
     "product": "Tofu Semi Duro Koky ($16.800 COP)",
@@ -267,6 +305,7 @@
   },
   {
     "id": 39,
+    "slug": "ensalada-tibia-de-coliflor-y-tofu-con-salsa-de-sesamo",
     "title": "Ensalada Tibia de Coliflor y Tofu con Salsa de Sésamo",
     "category": "tomo1",
     "product": "Tofu Firme Koky ($24.000 COP)",
@@ -274,6 +313,7 @@
   },
   {
     "id": 40,
+    "slug": "bowl-energetico-de-tofu-frito-glaseado-y-edamames",
     "title": "Bowl Energético de Tofú Frito Glaseado y Edamames",
     "category": "tomo4",
     "product": "Tofú Frito Koky ($32.000 COP)",
@@ -281,6 +321,7 @@
   },
   {
     "id": 41,
+    "slug": "sopa-tradicional-japonesa-de-miso-y-tofu-semi-duro-misoshiru",
     "title": "Sopa Tradicional Japonesa de Miso y Tofu Semi Duro (Misoshiru)",
     "category": "tomo2",
     "product": "Tofu Semi Duro Koky ($16.800 COP)",
@@ -288,6 +329,7 @@
   },
   {
     "id": 42,
+    "slug": "sopa-clara-suimono-con-lazos-de-tofu-hoja-y-champinones",
     "title": "Sopa Clara Suimono con Lazos de Tofú Hoja y Champiñones",
     "category": "tomo2",
     "product": "Tofú Hoja Koky ($32.000 COP)",
@@ -295,6 +337,7 @@
   },
   {
     "id": 43,
+    "slug": "sopa-agripicante-tradicional-con-bastones-de-tofu-firme",
     "title": "Sopa Agripicante Tradicional con Bastones de Tofu Firme",
     "category": "tomo2",
     "product": "Tofu Firme Koky ($24.000 COP)",
@@ -302,6 +345,7 @@
   },
   {
     "id": 44,
+    "slug": "ramen-casero-en-caldo-aromatico-con-tofu-frito",
     "title": "Ramen Casero en Caldo Aromático con Tofú Frito",
     "category": "tomo2",
     "product": "Tofú Frito Koky ($32.000 COP)",
@@ -309,6 +353,7 @@
   },
   {
     "id": 45,
+    "slug": "crema-sedosa-de-ahuyama-asada-con-dados-crocantes-de-tofu-ahumado",
     "title": "Crema Sedosa de Ahuyama Asada con Dados Crocantes de Tofu Ahumado",
     "category": "tomo2",
     "product": "Tofú Seco Ahumado Koky ($28.000 COP)",
@@ -316,6 +361,7 @@
   },
   {
     "id": 46,
+    "slug": "mapo-tofu-sichuan-casero-con-salsa-aterciopelada",
     "title": "Mapo Tofu Sichuan Casero con Salsa Aterciopelada",
     "category": "tomo3",
     "product": "Tofu Semi Duro Koky ($16.800 COP)",
@@ -323,6 +369,7 @@
   },
   {
     "id": 47,
+    "slug": "tofu-firme-caramelizado-al-teriyaki-casero-con-ajonjoli",
     "title": "Tofu Firme Caramelizado al Teriyaki Casero con Ajonjolí",
     "category": "tomo3",
     "product": "Tofu Firme Koky ($24.000 COP)",
@@ -330,6 +377,7 @@
   },
   {
     "id": 48,
+    "slug": "bolsitas-de-tofu-frito-rellenas-de-arroz-y-verduras-inari-style",
     "title": "Bolsitas de Tofú Frito Rellenas de Arroz y Verduras (Inari-style)",
     "category": "tomo3",
     "product": "Tofú Frito Koky ($32.000 COP)",
@@ -337,6 +385,7 @@
   },
   {
     "id": 49,
+    "slug": "salteado-rustico-de-tofu-seco-ahumado-con-pimenton-y-cebolla",
     "title": "Salteado Rústico de Tofú Seco Ahumado con Pimentón y Cebolla",
     "category": "tomo3",
     "product": "Tofú Seco Ahumado Koky ($28.000 COP)",
@@ -344,6 +393,7 @@
   },
   {
     "id": 50,
+    "slug": "lasana-rustica-de-tofu-hoja-con-pomodoro-y-calabacin",
     "title": "Lasaña Rústica de Tofú Hoja con Pomodoro y Calabacín",
     "category": "tomo3",
     "product": "Tofú Hoja Koky ($32.000 COP)",
@@ -351,6 +401,7 @@
   },
   {
     "id": 51,
+    "slug": "toston-saludable-de-tofu-firme-dorado-a-la-curcuma-con-aguacate",
     "title": "Tostón Saludable de Tofu Firme Dorado a la Cúrcuma con Aguacate",
     "category": "tomo4",
     "product": "Tofu Firme Koky ($24.000 COP)",
@@ -358,6 +409,7 @@
   },
   {
     "id": 52,
+    "slug": "bocados-de-tofu-frito-al-ajillo-con-perejil-fresco",
     "title": "Bocados de Tofú Frito al Ajillo con Perejil Fresco",
     "category": "tomo4",
     "product": "Tofú Frito Koky ($32.000 COP)",
@@ -365,6 +417,7 @@
   },
   {
     "id": 53,
+    "slug": "burrito-energetico-de-tofu-scramble-con-frijol-negro-y-maiz",
     "title": "Burrito Energético de Tofu Scramble con Frijol Negro y Maíz",
     "category": "tomo4",
     "product": "Tofu Firme Koky ($24.000 COP)",
@@ -372,6 +425,7 @@
   },
   {
     "id": 54,
+    "slug": "carpaccio-tibio-de-tofu-rollo-ahumado-con-limon-y-alcaparras",
     "title": "Carpaccio Tibio de Tofú Rollo Ahumado con Limón y Alcaparras",
     "category": "tomo4",
     "product": "Tofú Rollo Ahumado Koky ($35.000 COP)",
@@ -379,6 +433,7 @@
   },
   {
     "id": 55,
+    "slug": "rollitos-matutinos-de-tofu-hoja-rellenos-de-espinaca-al-sarten",
     "title": "Rollitos Matutinos de Tofú Hoja Rellenos de Espinaca al Sartén",
     "category": "tomo4",
     "product": "Tofú Hoja Koky ($32.000 COP)",
@@ -386,6 +441,7 @@
   },
   {
     "id": 56,
+    "slug": "shira-ae-tradicional-ensalada-japonesa-de-tofu-semi-duro-y-espinaca",
     "title": "Shira-ae Tradicional: Ensalada Japonesa de Tofu Semi Duro y Espinaca",
     "category": "tomo1",
     "product": "Tofu Semi Duro Koky ($16.800 COP)",
@@ -393,6 +449,7 @@
   },
   {
     "id": 57,
+    "slug": "pate-rustico-de-tofu-seco-ahumado-y-nueces-tostadas",
     "title": "Paté Rústico de Tofú Seco Ahumado y Nueces Tostadas",
     "category": "tomo1",
     "product": "Tofú Seco Ahumado Koky ($28.000 COP)",
@@ -400,6 +457,7 @@
   },
   {
     "id": 58,
+    "slug": "ensalada-waldorf-proteica-con-cubos-de-tofu-firme",
     "title": "Ensalada Waldorf Proteica con Cubos de Tofu Firme",
     "category": "tomo1",
     "product": "Tofu Firme Koky ($24.000 COP)",
@@ -407,6 +465,7 @@
   },
   {
     "id": 59,
+    "slug": "pudin-fit-cremoso-de-tofu-semi-duro-cafe-espresso-y-cacao-puro",
     "title": "Pudín Fit Cremoso de Tofu Semi Duro, Café Espresso y Cacao Puro",
     "category": "tomo5",
     "product": "Tofu Semi Duro Koky ($16.800 COP)",
@@ -414,6 +473,7 @@
   },
   {
     "id": 60,
+    "slug": "copa-de-crema-pastelera-fit-de-tofu-y-vainilla-con-fresas-frescas",
     "title": "Copa de Crema Pastelera Fit de Tofu y Vainilla con Fresas Frescas",
     "category": "tomo5",
     "product": "Tofu Semi Duro Koky ($16.800 COP)",
@@ -421,6 +481,7 @@
   },
   {
     "id": 61,
+    "slug": "cheesecake-fit-horneado-de-tofu-semi-duro-con-frutos-rojos",
     "title": "Cheesecake Fit Horneado de Tofu Semi Duro con Frutos Rojos",
     "category": "tomo5",
     "product": "Tofu Semi Duro Koky ($16.800 COP)",
@@ -428,6 +489,7 @@
   },
   {
     "id": 62,
+    "slug": "pancakes-proteicos-esponjosos-de-tofu-semi-duro-y-avena",
     "title": "Pancakes Proteicos Esponjosos de Tofu Semi Duro y Avena",
     "category": "tomo5",
     "product": "Tofu Semi Duro Koky ($16.800 COP)",
@@ -435,6 +497,7 @@
   },
   {
     "id": 63,
+    "slug": "crema-helada-saludable-de-tofu-semi-duro-y-mango-de-azucar",
     "title": "Crema Helada Saludable de Tofu Semi Duro y Mango de Azúcar",
     "category": "tomo5",
     "product": "Tofu Semi Duro Koky ($16.800 COP)",
@@ -442,6 +505,7 @@
   },
   {
     "id": 64,
+    "slug": "galletas-crocantes-de-ajonjoli-tostado-y-tofu-firme",
     "title": "Galletas Crocantes de Ajonjolí Tostado y Tofu Firme",
     "category": "tomo5",
     "product": "Tofu Firme Koky ($24.000 COP)",
@@ -449,6 +513,7 @@
   },
   {
     "id": 65,
+    "slug": "brownie-fudge-humedo-de-tofu-semi-duro-y-chocolate-oscuro",
     "title": "Brownie Fudge Húmedo de Tofu Semi Duro y Chocolate Oscuro",
     "category": "tomo5",
     "product": "Tofu Semi Duro Koky ($16.800 COP)",
@@ -456,6 +521,7 @@
   },
   {
     "id": 66,
+    "slug": "arroz-frito-al-wok-con-dados-crocantes-de-tofu-firme",
     "title": "Arroz Frito al Wok con Dados Crocantes de Tofu Firme",
     "category": "tomo4",
     "product": "Tofu Firme Koky ($24.000 COP)",
@@ -463,6 +529,7 @@
   },
   {
     "id": 67,
+    "slug": "tostadas-crujientes-con-crema-rustica-de-tofu-al-curry",
     "title": "Tostadas Crujientes con Crema Rústica de Tofu al Curry",
     "category": "tomo4",
     "product": "Tofu Firme Koky ($24.000 COP)",
@@ -470,6 +537,7 @@
   },
   {
     "id": 68,
+    "slug": "bowl-campesino-de-tofu-ahumado-con-maiz-tierno-y-aguacate",
     "title": "Bowl Campesino de Tofú Ahumado con Maíz Tierno y Aguacate",
     "category": "tomo4",
     "product": "Tofú Seco Ahumado Koky ($28.000 COP)",
@@ -477,6 +545,7 @@
   },
   {
     "id": 69,
+    "slug": "sandwich-club-proteico-con-tofu-frito-y-vegetales-frescos",
     "title": "Sándwich Club Proteico con Tofú Frito y Vegetales Frescos",
     "category": "tomo4",
     "product": "Tofú Frito Koky ($32.000 COP)",
@@ -484,6 +553,7 @@
   },
   {
     "id": 70,
+    "slug": "quesadilla-dorada-de-tofu-hoja-con-espinaca-y-champinones",
     "title": "Quesadilla Dorada de Tofú Hoja con Espinaca y Champiñones",
     "category": "tomo4",
     "product": "Tofú Hoja Koky ($32.000 COP)",
@@ -491,6 +561,7 @@
   },
   {
     "id": 71,
+    "slug": "olla-nabemono-japonesa-con-tofu-firme-y-hongos",
     "title": "Olla Nabemono Japonesa con Tofu Firme y Hongos",
     "category": "tomo2",
     "product": "Tofu Firme Koky ($24.000 COP)",
@@ -498,6 +569,7 @@
   },
   {
     "id": 72,
+    "slug": "caldo-criollo-de-tofu-ahumado-con-papas-y-guascas",
     "title": "Caldo Criollo de Tofu Ahumado con Papas y Guascas",
     "category": "tomo2",
     "product": "Tofú Seco Ahumado Koky ($28.000 COP)",
@@ -505,6 +577,7 @@
   },
   {
     "id": 73,
+    "slug": "caldo-claro-suave-con-rollitos-de-nata-de-soya-y-verduras",
     "title": "Caldo Claro Suave con Rollitos de Nata de Soya y Verduras",
     "category": "tomo2",
     "product": "Nata de Soya (Yuba) Koky ($29.000 COP)",
@@ -512,6 +585,7 @@
   },
   {
     "id": 74,
+    "slug": "sopa-de-tomates-asados-con-croutons-dorados-de-tofu-firme",
     "title": "Sopa de Tomates Asados con Croutons Dorados de Tofu Firme",
     "category": "tomo2",
     "product": "Tofu Firme Koky ($24.000 COP)",
@@ -519,6 +593,7 @@
   },
   {
     "id": 75,
+    "slug": "sopa-kitsune-udon-tradicional-con-tofu-frito-glaseado",
     "title": "Sopa Kitsune Udon Tradicional con Tofú Frito Glaseado",
     "category": "tomo2",
     "product": "Tofú Frito Koky ($32.000 COP)",
@@ -526,6 +601,7 @@
   },
   {
     "id": 76,
+    "slug": "brochetas-yakitori-de-tofu-firme-a-la-plancha-con-salsa-dulce",
     "title": "Brochetas Yakitori de Tofu Firme a la Plancha con Salsa Dulce",
     "category": "tomo3",
     "product": "Tofu Firme Koky ($24.000 COP)",
@@ -533,6 +609,7 @@
   },
   {
     "id": 77,
+    "slug": "wok-rapido-de-tofu-seco-ahumado-con-brocoli-y-ajo",
     "title": "Wok Rápido de Tofú Seco Ahumado con Brócoli y Ajo",
     "category": "tomo3",
     "product": "Tofú Seco Ahumado Koky ($28.000 COP)",
@@ -540,6 +617,7 @@
   },
   {
     "id": 78,
+    "slug": "enchiladas-rusticas-de-tofu-hoja-rellenas-al-horno",
     "title": "Enchiladas Rústicas de Tofú Hoja Rellenas al Horno",
     "category": "tomo3",
     "product": "Tofú Hoja Koky ($32.000 COP)",
@@ -547,13 +625,15 @@
   },
   {
     "id": 79,
-    "title": "Tofú Fritoridulce estilo Cantón con Piña y Pimentón",
+    "slug": "tofu-frito-agridulce-estilo-canton-con-pina-y-pimenton",
+    "title": "Tofú Frito Agridulce estilo Cantón con Piña y Pimentón",
     "category": "tomo3",
     "product": "Tofú Frito Koky ($32.000 COP)",
     "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1789075752/79_Tofu_Frito_Agridulce_Pina_Pimenton_bff8141703.mp4"
   },
   {
     "id": 80,
+    "slug": "medallones-de-tofu-rollo-ahumado-a-la-pimienta-negra-con-pure-rustico",
     "title": "Medallones de Tofú Rollo Ahumado a la Pimienta Negra con Puré Rústico",
     "category": "tomo3",
     "product": "Tofú Rollo Ahumado Koky ($35.000 COP)",
@@ -561,6 +641,7 @@
   },
   {
     "id": 81,
+    "slug": "dip-cremoso-de-tofu-semi-duro-con-ajo-asado-y-romero",
     "title": "Dip Cremoso de Tofu Semi Duro con Ajo Asado y Romero",
     "category": "tomo1",
     "product": "Tofu Semi Duro Koky ($16.800 COP)",
@@ -568,6 +649,7 @@
   },
   {
     "id": 82,
+    "slug": "mayonesa-verde-de-tofu-semi-duro-con-albahaca-y-limon",
     "title": "Mayonesa Verde de Tofu Semi Duro con Albahaca y Limón",
     "category": "tomo1",
     "product": "Tofu Semi Duro Koky ($16.800 COP)",
@@ -575,6 +657,7 @@
   },
   {
     "id": 83,
+    "slug": "ensalada-fresca-de-pepino-y-cubos-de-tofu-frito-con-vinagreta-de-sesamo",
     "title": "Ensalada Fresca de Pepino y Cubos de Tofú Frito con Vinagreta de Sésamo",
     "category": "tomo1",
     "product": "Tofú Frito Koky ($32.000 COP)",
@@ -582,6 +665,7 @@
   },
   {
     "id": 84,
+    "slug": "pate-campesino-de-tofu-rollo-ahumado-con-aceitunas-negras",
     "title": "Paté Campesino de Tofú Rollo Ahumado con Aceitunas Negras",
     "category": "tomo1",
     "product": "Tofú Rollo Ahumado Koky ($35.000 COP)",
@@ -589,6 +673,7 @@
   },
   {
     "id": 85,
+    "slug": "ensalada-tibia-de-champinones-salteados-sobre-crema-de-tofu-firme",
     "title": "Ensalada Tibia de Champiñones Salteados sobre Crema de Tofu Firme",
     "category": "tomo1",
     "product": "Tofu Firme Koky ($24.000 COP)",
@@ -596,6 +681,7 @@
   },
   {
     "id": 86,
+    "slug": "sopa-de-cebolla-gratinada-con-tofu-hoja-al-horno",
     "title": "Sopa de Cebolla Gratinada con Tofú Hoja al Horno",
     "category": "tomo2",
     "product": "Tofú Hoja Koky ($32.000 COP)",
@@ -603,6 +689,7 @@
   },
   {
     "id": 87,
+    "slug": "cazuela-caldosa-de-lentejas-con-tofu-seco-ahumado",
     "title": "Cazuela Caldosa de Lentejas con Tofú Seco Ahumado",
     "category": "tomo2",
     "product": "Tofú Seco Ahumado Koky ($28.000 COP)",
@@ -610,6 +697,7 @@
   },
   {
     "id": 88,
+    "slug": "caldo-oriental-de-nata-de-soya-con-espinaca-y-semillas-de-ajonjoli",
     "title": "Caldo Oriental de Nata de Soya con Espinaca y Semillas de Ajonjolí",
     "category": "tomo2",
     "product": "Nata de Soya (Yuba) Koky ($29.000 COP)",
@@ -617,6 +705,7 @@
   },
   {
     "id": 89,
+    "slug": "sopa-de-maiz-tierno-y-cubos-dorados-de-tofu-firme",
     "title": "Sopa de Maíz Tierno y Cubos Dorados de Tofu Firme",
     "category": "tomo2",
     "product": "Tofu Firme Koky ($24.000 COP)",
@@ -624,6 +713,7 @@
   },
   {
     "id": 90,
+    "slug": "sopa-tradicional-miso-blanco-con-tofu-frito-y-alga-nori",
     "title": "Sopa Tradicional Miso Blanco con Tofú Frito y Alga Nori",
     "category": "tomo2",
     "product": "Tofú Frito Koky ($32.000 COP)",
@@ -631,6 +721,7 @@
   },
   {
     "id": 91,
+    "slug": "medallones-de-tofu-firme-en-pomodoro-con-albahaca-fresca",
     "title": "Medallones de Tofu Firme en Pomodoro con Albahaca Fresca",
     "category": "tomo3",
     "product": "Tofu Firme Koky ($24.000 COP)",
@@ -638,6 +729,7 @@
   },
   {
     "id": 92,
+    "slug": "canelones-rusticos-de-nata-de-soya-rellenos-de-champinones",
     "title": "Canelones Rústicos de Nata de Soya Rellenos de Champiñones",
     "category": "tomo3",
     "product": "Nata de Soya (Yuba) Koky ($29.000 COP)",
@@ -645,6 +737,7 @@
   },
   {
     "id": 93,
+    "slug": "salteado-al-wok-de-tofu-frito-con-pimenton-y-salsa-de-ajonjoli",
     "title": "Salteado al Wok de Tofú Frito con Pimentón y Salsa de Ajonjolí",
     "category": "tomo3",
     "product": "Tofú Frito Koky ($32.000 COP)",
@@ -652,6 +745,7 @@
   },
   {
     "id": 94,
+    "slug": "tofu-seco-ahumado-a-la-barbacoa-casera-con-mazorca-asada",
     "title": "Tofú Seco Ahumado a la Barbacoa Casera con Mazorca Asada",
     "category": "tomo3",
     "product": "Tofú Seco Ahumado Koky ($28.000 COP)",
@@ -659,6 +753,7 @@
   },
   {
     "id": 95,
+    "slug": "rollos-crujientes-de-tofu-hoja-rellenos-de-verduras-al-wok",
     "title": "Rollos Crujientes de Tofú Hoja Rellenos de Verduras al Wok",
     "category": "tomo3",
     "product": "Tofú Hoja Koky ($32.000 COP)",
@@ -666,6 +761,7 @@
   },
   {
     "id": 96,
+    "slug": "arepa-rellena-de-perico-de-tofu-firme-colombiano",
     "title": "Arepa Rellena de Perico de Tofu Firme Colombiano",
     "category": "tomo4",
     "product": "Tofu Firme Koky ($24.000 COP)",
@@ -673,6 +769,7 @@
   },
   {
     "id": 97,
+    "slug": "tostadas-rusticas-con-crema-de-tofu-semi-duro-y-tomates-cherry",
     "title": "Tostadas Rústicas con Crema de Tofu Semi Duro y Tomates Cherry",
     "category": "tomo4",
     "product": "Tofu Semi Duro Koky ($16.800 COP)",
@@ -680,6 +777,7 @@
   },
   {
     "id": 98,
+    "slug": "bowl-rapido-de-quinoa-con-tofu-frito-y-aguacate",
     "title": "Bowl Rápido de Quínoa con Tofú Frito y Aguacate",
     "category": "tomo4",
     "product": "Tofú Frito Koky ($32.000 COP)",
@@ -687,6 +785,7 @@
   },
   {
     "id": 99,
+    "slug": "mousse-fit-de-maracuya-con-tofu-semi-duro",
     "title": "Mousse Fit de Maracuyá con Tofu Semi Duro",
     "category": "tomo5",
     "product": "Tofu Semi Duro Koky ($16.800 COP)",
@@ -694,9 +793,810 @@
   },
   {
     "id": 100,
+    "slug": "trufas-proteicas-de-tofu-firme-cacao-puro-y-nueces",
     "title": "Trufas Proteicas de Tofu Firme, Cacao Puro y Nueces",
     "category": "tomo5",
     "product": "Tofu Firme Koky ($24.000 COP)",
     "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1789075860/100_Trufas_Tofu_Firme_Cacao_Nueces_bf5c006a68.mp4"
+  },
+  {
+    "id": 101,
+    "slug": "milanesas-crujientes-de-tofu-apanadas-al-estilo-japones-katsu-de-tofu",
+    "title": "Milanesas Crujientes de Tofu Apanadas al Estilo Japonés (Katsu de Tofu)",
+    "category": "tomo3",
+    "product": "Tofú Firme Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908420/101_milanesas_crujientes_de_tofu_apanadas_al_esti_720p_d16c8bc5.mp4"
+  },
+  {
+    "id": 102,
+    "slug": "tofu-glaseado-estilo-yakitori-a-la-plancha",
+    "title": "Tofu Glaseado estilo Yakitori a la Plancha",
+    "category": "tomo3",
+    "product": "Tofú Firme Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908422/102_tofu_glaseado_estilo_yakitori_a_la_plancha_720p_3764d5aa.mp4"
+  },
+  {
+    "id": 103,
+    "slug": "estofado-rustico-de-tofu-y-champinones-en-caldo-oscuro-nimono",
+    "title": "Estofado Rústico de Tofu y Champiñones en Caldo Oscuro (Nimono)",
+    "category": "tomo3",
+    "product": "Tofú Semi Duro Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908423/103_estofado_rustico_de_tofu_y_champinones_en_cal_720p_aed7ccd6.mp4"
+  },
+  {
+    "id": 104,
+    "slug": "lasana-rustica-de-tofu-firme-y-espinaca-gratinada",
+    "title": "Lasaña Rústica de Tofu Firme y Espinaca Gratinada",
+    "category": "tomo3",
+    "product": "Tofú Firme Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908426/104_lasana_rustica_de_tofu_firme_y_espinaca_grati_720p_720p.mp4"
+  },
+  {
+    "id": 105,
+    "slug": "brochetas-de-tofu-ahumado-con-glaseado-de-miso-dulce-dengaku",
+    "title": "Brochetas de Tofu Ahumado con Glaseado de Miso Dulce (Dengaku)",
+    "category": "tomo3",
+    "product": "Tofú Firme Ahumado Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908427/105_brochetas_de_tofu_ahumado_con_glaseado_de_mis_720p_6fc60b52.mp4"
+  },
+  {
+    "id": 106,
+    "slug": "tofu-frito-clasico-en-salsa-de-jengibre-y-nabo-agedashi-dofu",
+    "title": "Tofu Frito Clásico en Salsa de Jengibre y Nabo (Agedashi-dofu)",
+    "category": "tomo3",
+    "product": "Tofú Frito Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908429/106_tofu_frito_clasico_en_salsa_de_jengibre_y_nab_720p_4f389f5a.mp4"
+  },
+  {
+    "id": 107,
+    "slug": "curry-dorado-japones-con-cubos-de-tofu-y-zanahorias",
+    "title": "Curry Dorado Japonés con Cubos de Tofu y Zanahorias",
+    "category": "tomo3",
+    "product": "Tofú Firme Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908430/107_curry_dorado_japones_con_cubos_de_tofu_y_zana_720p_cf257441.mp4"
+  },
+  {
+    "id": 108,
+    "slug": "falso-pato-pekines-con-tofu-frito-en-tiras-y-salsa-hoisin",
+    "title": "Falso Pato Pekinés con Tofu Frito en Tiras y Salsa Hoisin",
+    "category": "tomo3",
+    "product": "Tofú Frito Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908433/108_falso_pato_pekines_con_tofu_frito_en_tiras_y__720p_39880378.mp4"
+  },
+  {
+    "id": 109,
+    "slug": "pastel-de-pastor-campesino-con-tofu-y-pure-de-papa",
+    "title": "Pastel de Pastor Campesino con Tofu y Puré de Papa",
+    "category": "tomo3",
+    "product": "Tofú Firme Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908434/109_pastel_de_pastor_campesino_con_tofu_y_pure_de_720p_469e834c.mp4"
+  },
+  {
+    "id": 110,
+    "slug": "filetes-de-tofu-sellados-a-la-mantequilla-de-ajo-y-romero",
+    "title": "Filetes de Tofu Sellados a la Mantequilla de Ajo y Romero",
+    "category": "tomo3",
+    "product": "Tofú Firme Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908436/110_filetes_de_tofu_sellados_a_la_mantequilla_de__720p_4ebf9a49.mp4"
+  },
+  {
+    "id": 111,
+    "slug": "goulash-de-tofu-ahumado-y-pimenton-dulce",
+    "title": "Goulash de Tofu Ahumado y Pimentón Dulce",
+    "category": "tomo3",
+    "product": "Tofú Firme Ahumado Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908438/111_goulash_de_tofu_ahumado_y_pimenton_dulce_720p_be23b9ae.mp4"
+  },
+  {
+    "id": 112,
+    "slug": "chilli-callejero-con-tofu-desmenuzado-y-frijoles-negros",
+    "title": "Chilli Callejero con Tofu Desmenuzado y Frijoles Negros",
+    "category": "tomo3",
+    "product": "Tofú Firme Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908441/112_chilli_callejero_con_tofu_desmenuzado_y_frijo_720p_c1de061e.mp4"
+  },
+  {
+    "id": 113,
+    "slug": "tofu-agridulce-a-la-naranja-con-semillas-de-sesamo",
+    "title": "Tofu Agridulce a la Naranja con Semillas de Sésamo",
+    "category": "tomo3",
+    "product": "Tofú Firme Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908442/113_tofu_agridulce_a_la_naranja_con_semillas_de_s_720p_5520c73e.mp4"
+  },
+  {
+    "id": 114,
+    "slug": "fajitas-salteadas-de-tofu-firme-con-pimientos-tricolor",
+    "title": "Fajitas Salteadas de Tofu Firme con Pimientos Tricolor",
+    "category": "tomo3",
+    "product": "Tofú Firme Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908444/114_fajitas_salteadas_de_tofu_firme_con_pimientos_720p_118fe953.mp4"
+  },
+  {
+    "id": 115,
+    "slug": "cazuela-mediterranea-de-tofu-al-horno-con-tomates-y-oregano-saganaki",
+    "title": "Cazuela Mediterránea de Tofu al Horno con Tomates y Orégano (Saganaki)",
+    "category": "tomo3",
+    "product": "Tofú Semi Duro Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908446/115_cazuela_mediterranea_de_tofu_al_horno_con_tom_720p_990b123e.mp4"
+  },
+  {
+    "id": 116,
+    "slug": "bolas-fritas-de-tofu-y-verduras-ganmodoki-tradicional",
+    "title": "Bolas Fritas de Tofu y Verduras (Ganmodoki Tradicional)",
+    "category": "tomo3",
+    "product": "Tofú Firme Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908448/116_bolas_fritas_de_tofu_y_verduras_ganmodoki_tra_720p_a72544f5.mp4"
+  },
+  {
+    "id": 117,
+    "slug": "tofu-a-la-cazuela-con-cebollas-al-vino-tinto",
+    "title": "Tofu a la Cazuela con Cebollas al Vino Tinto",
+    "category": "tomo3",
+    "product": "Tofú Firme Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908449/117_tofu_a_la_cazuela_con_cebollas_al_vino_tinto_720p_b0e51a3c.mp4"
+  },
+  {
+    "id": 118,
+    "slug": "rollo-imperial-de-tofu-en-hoja-horneado-con-esparragos",
+    "title": "Rollo Imperial de Tofu en Hoja horneado con Espárragos",
+    "category": "tomo3",
+    "product": "Tofú Hoja Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908451/118_rollo_imperial_de_tofu_en_hoja_horneado_con_e_720p_89c738c0.mp4"
+  },
+  {
+    "id": 119,
+    "slug": "tofu-a-la-cacciatore-con-aceitunas-negras-y-alcaparras",
+    "title": "Tofu a la Cacciatore con Aceitunas Negras y Alcaparras",
+    "category": "tomo3",
+    "product": "Tofú Firme Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908453/119_tofu_a_la_cacciatore_con_aceitunas_negras_y_a_720p_eb67461b.mp4"
+  },
+  {
+    "id": 120,
+    "slug": "pastel-rustico-de-tofu-y-calabaza-al-horno",
+    "title": "Pastel Rústico de Tofu y Calabaza al Horno",
+    "category": "tomo3",
+    "product": "Tofú Firme Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908454/120_pastel_rustico_de_tofu_y_calabaza_al_horno_720p_a4de7993.mp4"
+  },
+  {
+    "id": 121,
+    "slug": "tofu-al-estilo-bulgogi-con-barbacoa-coreana",
+    "title": "Tofu al Estilo Bulgogi con Barbacoa Coreana",
+    "category": "tomo3",
+    "product": "Tofú Firme Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908456/121_tofu_al_estilo_bulgogi_con_barbacoa_coreana_720p_9b13ff4f.mp4"
+  },
+  {
+    "id": 122,
+    "slug": "koftas-de-tofu-y-especias-de-medio-oriente-con-salsa-tahini",
+    "title": "Koftas de Tofu y Especias de Medio Oriente con Salsa Tahini",
+    "category": "tomo3",
+    "product": "Tofú Firme Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908458/122_koftas_de_tofu_y_especias_de_medio_oriente_co_720p_8843669c.mp4"
+  },
+  {
+    "id": 123,
+    "slug": "tofu-stroganoff-con-champinones-y-crema-de-tofu",
+    "title": "Tofu Stroganoff con Champiñones y Crema de Tofu",
+    "category": "tomo3",
+    "product": "Tofú Firme Koky & Tofú Semi Duro Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908460/123_tofu_stroganoff_con_champinones_y_crema_de_to_720p_6dc0ac10.mp4"
+  },
+  {
+    "id": 124,
+    "slug": "cazuela-de-tofu-y-berenjenas-al-miso-rojo-mabo-nasu",
+    "title": "Cazuela de Tofu y Berenjenas al Miso Rojo (Mabo Nasu)",
+    "category": "tomo3",
+    "product": "Tofú Firme Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908461/124_cazuela_de_tofu_y_berenjenas_al_miso_rojo_mab_720p_3e75d399.mp4"
+  },
+  {
+    "id": 125,
+    "slug": "parrillada-mixta-de-tofu-firme-y-ahumado-al-chimichurri",
+    "title": "Parrillada Mixta de Tofu Firme y Ahumado al Chimichurri",
+    "category": "tomo3",
+    "product": "Tofú Firme Koky & Tofú Firme Ahumado Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908463/125_parrillada_mixta_de_tofu_firme_y_ahumado_al_c_720p_431e96d1.mp4"
+  },
+  {
+    "id": 126,
+    "slug": "rollitos-de-tofu-hoja-rellenos-de-pure-de-arracacha-y-romero",
+    "title": "Rollitos de Tofu Hoja Rellenos de Puré de Arracacha y Romero",
+    "category": "tomo3",
+    "product": "Tofú Hoja Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908465/126_rollitos_de_tofu_hoja_rellenos_de_pure_de_arr_720p_f7abadf2.mp4"
+  },
+  {
+    "id": 127,
+    "slug": "sopa-campesina-japonesa-de-tofu-roto-y-raices-kenchin-jiru",
+    "title": "Sopa Campesina Japonesa de Tofu Roto y Raíces (Kenchin-jiru)",
+    "category": "tomo2",
+    "product": "Tofú Firme Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908467/127_sopa_campesina_japonesa_de_tofu_roto_y_raices_720p_962e8101.mp4"
+  },
+  {
+    "id": 128,
+    "slug": "sopa-tradicional-de-fideos-udon-con-tofu-frito-dulce-kitsune-udon",
+    "title": "Sopa Tradicional de Fideos Udon con Tofu Frito Dulce (Kitsune Udon)",
+    "category": "tomo2",
+    "product": "Tofú Frito Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908469/128_sopa_tradicional_de_fideos_udon_con_tofu_frit_720p_6f163f4f.mp4"
+  },
+  {
+    "id": 129,
+    "slug": "cazuela-caliente-de-tofu-hervido-en-mesa-yudofu-tradicional-de-kioto",
+    "title": "Cazuela Caliente de Tofu Hervido en Mesa (Yudofu Tradicional de Kioto)",
+    "category": "tomo2",
+    "product": "Tofú Semi Duro Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908471/129_cazuela_caliente_de_tofu_hervido_en_mesa_yudo_720p_b6aa687c.mp4"
+  },
+  {
+    "id": 130,
+    "slug": "sopa-clara-zen-con-tofu-y-cintas-de-limon-suimono",
+    "title": "Sopa Clara Zen con Tofu y Cintas de Limón (Suimono)",
+    "category": "tomo2",
+    "product": "Tofú Semi Duro Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908472/130_sopa_clara_zen_con_tofu_y_cintas_de_limon_sui_720p_2d5dd7e9.mp4"
+  },
+  {
+    "id": 131,
+    "slug": "crema-espesa-rustica-de-pure-de-soya-y-tofu-gojiru",
+    "title": "Crema Espesa Rústica de Puré de Soya y Tofu (Gojiru)",
+    "category": "tomo2",
+    "product": "Tofú Semi Duro Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908474/131_crema_espesa_rustica_de_pure_de_soya_y_tofu_g_720p_42b77862.mp4"
+  },
+  {
+    "id": 132,
+    "slug": "sopa-de-miso-rojo-intensa-con-tofu-firme-y-algas-aka-dashi",
+    "title": "Sopa de Miso Rojo Intensa con Tofu Firme y Algas (Aka-Dashi)",
+    "category": "tomo2",
+    "product": "Tofú Firme Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908476/132_sopa_de_miso_rojo_intensa_con_tofu_firme_y_al_720p_a2c622a9.mp4"
+  },
+  {
+    "id": 133,
+    "slug": "cazuela-al-vapor-en-olla-de-barro-con-tofu-y-fideos-nabeyaki",
+    "title": "Cazuela al Vapor en Olla de Barro con Tofu y Fideos (Nabeyaki)",
+    "category": "tomo2",
+    "product": "Tofú Firme Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908478/133_cazuela_al_vapor_en_olla_de_barro_con_tofu_y__720p_10862822.mp4"
+  },
+  {
+    "id": 134,
+    "slug": "sopa-agridulce-y-picante-de-pekin-con-tiras-de-tofu-hot-sour",
+    "title": "Sopa Agridulce y Picante de Pekín con Tiras de Tofu (Hot & Sour)",
+    "category": "tomo2",
+    "product": "Tofú Firme Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908480/134_sopa_agridulce_y_picante_de_pekin_con_tiras_d_720p_c10e503a.mp4"
+  },
+  {
+    "id": 135,
+    "slug": "sancocho-rustico-vegetal-con-tofu-ahumado-y-mazorca",
+    "title": "Sancocho Rústico Vegetal con Tofu Ahumado y Mazorca",
+    "category": "tomo2",
+    "product": "Tofú Firme Ahumado Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908482/135_sancocho_rustico_vegetal_con_tofu_ahumado_y_m_720p_19fcc6ac.mp4"
+  },
+  {
+    "id": 136,
+    "slug": "crema-sedosa-de-calabaza-asada-jengibre-y-tofu",
+    "title": "Crema Sedosa de Calabaza Asada, Jengibre y Tofu",
+    "category": "tomo2",
+    "product": "Tofú Semi Duro Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908484/136_crema_sedosa_de_calabaza_asada_jengibre_y_tof_720p_ac12d2ca.mp4"
+  },
+  {
+    "id": 137,
+    "slug": "caldo-tonico-de-fideos-soba-con-tofu-esponjoso",
+    "title": "Caldo Tónico de Fideos Soba con Tofu Esponjoso",
+    "category": "tomo2",
+    "product": "Tofú Frito Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908486/137_caldo_tonico_de_fideos_soba_con_tofu_esponjos_720p_ef3e7509.mp4"
+  },
+  {
+    "id": 138,
+    "slug": "ramen-callejero-con-tofu-marinado-al-ajo-y-aceite-de-sesamo",
+    "title": "Ramen Callejero con Tofu Marinado al Ajo y Aceite de Sésamo",
+    "category": "tomo2",
+    "product": "Tofú Firme Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908488/138_ramen_callejero_con_tofu_marinado_al_ajo_y_ac_720p_7952e3ac.mp4"
+  },
+  {
+    "id": 139,
+    "slug": "sopa-espesa-de-tomates-rostizados-y-tofu-a-la-albahaca",
+    "title": "Sopa Espesa de Tomates Rostizados y Tofu a la Albahaca",
+    "category": "tomo2",
+    "product": "Tofú Semi Duro Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908490/139_sopa_espesa_de_tomates_rostizados_y_tofu_a_la_720p_781a9f29.mp4"
+  },
+  {
+    "id": 140,
+    "slug": "sopa-delicada-de-lazos-de-tofu-hoja-en-consome-dorado",
+    "title": "Sopa Delicada de Lazos de Tofu Hoja en Consomé Dorado",
+    "category": "tomo2",
+    "product": "Tofú Hoja Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908492/140_sopa_delicada_de_lazos_de_tofu_hoja_en_consom_720p_3b99a81d.mp4"
+  },
+  {
+    "id": 141,
+    "slug": "caldo-verde-reconstituyente-de-espinaca-jengibre-y-tofu",
+    "title": "Caldo Verde Reconstituyente de Espinaca, Jengibre y Tofu",
+    "category": "tomo2",
+    "product": "Tofú Semi Duro Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908494/141_caldo_verde_reconstituyente_de_espinaca_jengi_720p_1abda100.mp4"
+  },
+  {
+    "id": 142,
+    "slug": "sopa-francesa-de-cebolla-gratinada-con-tostada-de-tofu",
+    "title": "Sopa Francesa de Cebolla Gratinada con Tostada de Tofu",
+    "category": "tomo2",
+    "product": "Tofú Firme Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908496/142_sopa_francesa_de_cebolla_gratinada_con_tostad_720p_d1cfa0e9.mp4"
+  },
+  {
+    "id": 143,
+    "slug": "sopa-tailandesa-de-coco-limoncillo-y-tofu-tom-kha",
+    "title": "Sopa Tailandesa de Coco, Limoncillo y Tofu (Tom Kha)",
+    "category": "tomo2",
+    "product": "Tofú Semi Duro Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908498/143_sopa_tailandesa_de_coco_limoncillo_y_tofu_tom_720p_9838dda7.mp4"
+  },
+  {
+    "id": 144,
+    "slug": "cazuela-coreana-picante-de-tofu-suave-en-cazuela-de-barro-sundubu",
+    "title": "Cazuela Coreana Picante de Tofu Suave en Cazuela de Barro (Sundubu)",
+    "category": "tomo2",
+    "product": "Tofú Semi Duro Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908499/144_cazuela_coreana_picante_de_tofu_suave_en_cazu_720p_8820d090.mp4"
+  },
+  {
+    "id": 145,
+    "slug": "crema-dorada-de-maiz-tierno-y-tofu-al-eneldo",
+    "title": "Crema Dorada de Maíz Tierno y Tofu al Eneldo",
+    "category": "tomo2",
+    "product": "Tofú Semi Duro Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908502/145_crema_dorada_de_maiz_tierno_y_tofu_al_eneldo_720p_0cc7dc22.mp4"
+  },
+  {
+    "id": 146,
+    "slug": "consome-silvestre-de-hongos-shiitake-raiz-de-loto-y-tofu-al-vapor",
+    "title": "Consomé Silvestre de Hongos Shiitake, Raíz de Loto y Tofu al Vapor",
+    "category": "tomo2",
+    "product": "Tofú Firme Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908504/146_consome_silvestre_de_hongos_shiitake_raiz_de__720p_c7585f1d.mp4"
+  },
+  {
+    "id": 147,
+    "slug": "ensalada-imperial-shira-ae-con-espinacas-y-sesamo",
+    "title": "Ensalada Imperial Shira-ae con Espinacas y Sésamo",
+    "category": "tomo1",
+    "product": "Tofú Firme Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908506/147_ensalada_imperial_shira_ae_con_espinacas_y_se_720p_f4666f29.mp4"
+  },
+  {
+    "id": 148,
+    "slug": "aderezo-cremoso-de-tofu-al-curry-suave-y-manzana",
+    "title": "Aderezo Cremoso de Tofu al Curry Suave y Manzana",
+    "category": "tomo1",
+    "product": "Tofú Semi Duro Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908507/148_aderezo_cremoso_de_tofu_al_curry_suave_y_manz_720p_dce86dce.mp4"
+  },
+  {
+    "id": 149,
+    "slug": "ensalada-waldorf-proteica-con-manzana-verde-apio-y-tofu",
+    "title": "Ensalada Waldorf Proteica con Manzana Verde, Apio y Tofu",
+    "category": "tomo1",
+    "product": "Tofú Firme Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908508/149_ensalada_waldorf_proteica_con_manzana_verde_a_720p_daa538bc.mp4"
+  },
+  {
+    "id": 150,
+    "slug": "queso-ricotta-untable-de-tofu-con-aceitunas-negras-y-albahaca",
+    "title": "Queso Ricotta Untable de Tofu con Aceitunas Negras y Albahaca",
+    "category": "tomo1",
+    "product": "Tofú Firme Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908510/150_queso_ricotta_untable_de_tofu_con_aceitunas_n_720p_cdac7e38.mp4"
+  },
+  {
+    "id": 151,
+    "slug": "ensalada-cesar-vegana-con-crutones-crujientes-de-tofu",
+    "title": "Ensalada César Vegana con Crutones Crujientes de Tofu",
+    "category": "tomo1",
+    "product": "Tofú Firme Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908512/151_ensalada_cesar_vegana_con_crutones_crujientes_720p_2c461d0c.mp4"
+  },
+  {
+    "id": 152,
+    "slug": "dip-proteico-de-tofu-y-pimenton-asado-al-fuego",
+    "title": "Dip Proteico de Tofu y Pimentón Asado al Fuego",
+    "category": "tomo1",
+    "product": "Tofú Semi Duro Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908513/152_dip_proteico_de_tofu_y_pimenton_asado_al_fueg_720p_7d83d1eb.mp4"
+  },
+  {
+    "id": 153,
+    "slug": "aderezo-clasico-de-miso-nube-flotante-para-ensaladas",
+    "title": "Aderezo Clásico de Miso 'Nube Flotante' para Ensaladas",
+    "category": "tomo1",
+    "product": "Tofú Semi Duro Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908515/153_aderezo_clasico_de_miso_nube_flotante_para_en_720p_1d30408c.mp4"
+  },
+  {
+    "id": 154,
+    "slug": "ensalada-campesina-de-papa-con-dados-de-tofu-ahumado",
+    "title": "Ensalada Campesina de Papa con Dados de Tofu Ahumado",
+    "category": "tomo1",
+    "product": "Tofú Firme Ahumado Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908517/154_ensalada_campesina_de_papa_con_dados_de_tofu__720p_74f6da62.mp4"
+  },
+  {
+    "id": 155,
+    "slug": "salsa-tartara-verde-de-tofu-con-eneldo-fresco-y-pepinillos",
+    "title": "Salsa Tártara Verde de Tofu con Eneldo Fresco y Pepinillos",
+    "category": "tomo1",
+    "product": "Tofú Semi Duro Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908519/155_salsa_tartara_verde_de_tofu_con_eneldo_fresco_720p_bc8c5eee.mp4"
+  },
+  {
+    "id": 156,
+    "slug": "carpaccio-de-tofu-laminado-con-aceite-de-oliva-y-alcaparras",
+    "title": "Carpaccio de Tofu Laminado con Aceite de Oliva y Alcaparras",
+    "category": "tomo1",
+    "product": "Tofú Firme Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908521/156_carpaccio_de_tofu_laminado_con_aceite_de_oliv_720p_97e648e4.mp4"
+  },
+  {
+    "id": 157,
+    "slug": "pasta-untable-de-tofu-y-mantequilla-de-mani-tostado",
+    "title": "Pasta Untable de Tofu y Mantequilla de Maní Tostado",
+    "category": "tomo1",
+    "product": "Tofú Semi Duro Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908523/157_pasta_untable_de_tofu_y_mantequilla_de_mani_t_720p_af6d023d.mp4"
+  },
+  {
+    "id": 158,
+    "slug": "ensalada-fresca-de-fideos-de-arroz-pepino-y-tiras-de-tofu",
+    "title": "Ensalada Fresca de Fideos de Arroz, Pepino y Tiras de Tofu",
+    "category": "tomo1",
+    "product": "Tofú Firme Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908524/158_ensalada_fresca_de_fideos_de_arroz_pepino_y_t_720p_c31e2f8e.mp4"
+  },
+  {
+    "id": 159,
+    "slug": "aderezo-frances-cremoso-de-tofu-a-la-naranja",
+    "title": "Aderezo Francés Cremoso de Tofu a la Naranja",
+    "category": "tomo1",
+    "product": "Tofú Semi Duro Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908526/159_aderezo_frances_cremoso_de_tofu_a_la_naranja_720p_ce4a8eaf.mp4"
+  },
+  {
+    "id": 160,
+    "slug": "ensalada-templada-de-judias-verdes-con-aderezo-espeso-de-sesamo",
+    "title": "Ensalada Templada de Judías Verdes con Aderezo Espeso de Sésamo",
+    "category": "tomo1",
+    "product": "Tofú Firme Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908528/160_ensalada_templada_de_judias_verdes_con_aderez_720p_bceb7345.mp4"
+  },
+  {
+    "id": 161,
+    "slug": "salsa-espesa-de-champinones-silvestres-y-vino-blanco",
+    "title": "Salsa Espesa de Champiñones Silvestres y Vino Blanco",
+    "category": "tomo1",
+    "product": "Tofú Semi Duro Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908530/161_salsa_espesa_de_champinones_silvestres_y_vino_720p_14dff254.mp4"
+  },
+  {
+    "id": 162,
+    "slug": "ensalada-marinada-de-champinones-crudos-tomates-cherry-y-tofu",
+    "title": "Ensalada Marinada de Champiñones Crudos, Tomates Cherry y Tofu",
+    "category": "tomo1",
+    "product": "Tofú Firme Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908531/162_ensalada_marinada_de_champinones_crudos_tomat_720p_fca10940.mp4"
+  },
+  {
+    "id": 163,
+    "slug": "aderezo-griego-tzatziki-de-tofu-con-pepino-rallado-y-menta",
+    "title": "Aderezo Griego Tzatziki de Tofu con Pepino Rallado y Menta",
+    "category": "tomo1",
+    "product": "Tofú Semi Duro Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908533/163_aderezo_griego_tzatziki_de_tofu_con_pepino_ra_720p_1e0aafa5.mp4"
+  },
+  {
+    "id": 164,
+    "slug": "ensalada-rallada-de-zanahoria-pasas-rubias-y-crema-de-tofu",
+    "title": "Ensalada Rallada de Zanahoria, Pasas Rubias y Crema de Tofu",
+    "category": "tomo1",
+    "product": "Tofú Semi Duro Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908535/164_ensalada_rallada_de_zanahoria_pasas_rubias_y__720p_9d498de0.mp4"
+  },
+  {
+    "id": 165,
+    "slug": "salsa-japonesa-ankake-espesa-de-jengibre-y-tamari",
+    "title": "Salsa Japonesa Ankake Espesa de Jengibre y Tamari",
+    "category": "tomo1",
+    "product": "Tofú Firme Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908536/165_salsa_japonesa_ankake_espesa_de_jengibre_y_ta_720p_c15b48bc.mp4"
+  },
+  {
+    "id": 166,
+    "slug": "pate-rustico-de-tofu-ahumado-y-nueces-del-nogal",
+    "title": "Paté Rústico de Tofu Ahumado y Nueces del Nogal",
+    "category": "tomo1",
+    "product": "Tofú Firme Ahumado Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908538/166_pate_rustico_de_tofu_ahumado_y_nueces_del_nog_720p_212c850c.mp4"
+  },
+  {
+    "id": 167,
+    "slug": "ensalada-fria-de-arroz-al-curry-con-cubos-marinados-de-tofu",
+    "title": "Ensalada Fría de Arroz al Curry con Cubos Marinados de Tofu",
+    "category": "tomo1",
+    "product": "Tofú Firme Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908539/167_ensalada_fria_de_arroz_al_curry_con_cubos_mar_720p_2136301c.mp4"
+  },
+  {
+    "id": 168,
+    "slug": "aderezo-cremoso-de-tofu-con-mostaza-antigua-en-grano",
+    "title": "Aderezo Cremoso de Tofu con Mostaza Antigua en Grano",
+    "category": "tomo1",
+    "product": "Tofú Semi Duro Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908541/168_aderezo_cremoso_de_tofu_con_mostaza_antigua_e_720p_2b0ebd00.mp4"
+  },
+  {
+    "id": 169,
+    "slug": "revuelto-tradicional-japones-de-tofu-y-verduras-iri-dofu",
+    "title": "Revuelto Tradicional Japonés de Tofu y Verduras (Iri-dofu)",
+    "category": "tomo4",
+    "product": "Tofú Firme Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908542/169_revuelto_tradicional_japones_de_tofu_y_verdur_720p_dcfdbee6.mp4"
+  },
+  {
+    "id": 170,
+    "slug": "arroz-frito-al-wok-con-dados-de-tofu-dorado-y-cebollin-chahan",
+    "title": "Arroz Frito al Wok con Dados de Tofu Dorado y Cebollín (Chahan)",
+    "category": "tomo4",
+    "product": "Tofú Firme Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908544/170_arroz_frito_al_wok_con_dados_de_tofu_dorado_y_720p_97b20092.mp4"
+  },
+  {
+    "id": 171,
+    "slug": "bolsitas-japonesas-de-tofu-frito-rellenas-de-arroz-de-sushi-inari-zushi",
+    "title": "Bolsitas Japonesas de Tofu Frito Rellenas de Arroz de Sushi (Inari-zushi)",
+    "category": "tomo4",
+    "product": "Tofú Frito Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908546/171_bolsitas_japonesas_de_tofu_frito_rellenas_de__720p_facb58ec.mp4"
+  },
+  {
+    "id": 172,
+    "slug": "tacos-rapidos-de-tofu-estilo-al-pastor-con-pina-asada",
+    "title": "Tacos Rápidos de Tofu estilo 'Al Pastor' con Piña Asada",
+    "category": "tomo4",
+    "product": "Tofú Firme Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908547/172_tacos_rapidos_de_tofu_estilo_al_pastor_con_pi_720p_5910c62c.mp4"
+  },
+  {
+    "id": 173,
+    "slug": "fideos-salteados-al-wok-con-tofu-y-brotes-de-soya-yakisoba-vegetal",
+    "title": "Fideos Salteados al Wok con Tofu y Brotes de Soya (Yakisoba Vegetal)",
+    "category": "tomo4",
+    "product": "Tofú Firme Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908549/173_fideos_salteados_al_wok_con_tofu_y_brotes_de__720p_dbeb52f6.mp4"
+  },
+  {
+    "id": 174,
+    "slug": "tostadas-de-pizza-rapidas-con-tofu-frito-gratinado",
+    "title": "Tostadas de Pizza Rápidas con Tofú Frito Gratinado",
+    "category": "tomo4",
+    "product": "Tofú Frito Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908551/174_tostadas_de_pizza_rapidas_con_tofu_frito_grat_720p_d1dd196e.mp4"
+  },
+  {
+    "id": 175,
+    "slug": "sandwich-club-de-tofu-ahumado-a-la-plancha-y-mayonesa-casera",
+    "title": "Sándwich Club de Tofu Ahumado a la Plancha y Mayonesa Casera",
+    "category": "tomo4",
+    "product": "Tofú Firme Ahumado Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908553/175_sandwich_club_de_tofu_ahumado_a_la_plancha_y__720p_97e60eeb.mp4"
+  },
+  {
+    "id": 176,
+    "slug": "salteado-expres-de-brocoli-y-tofu-al-ajo-en-7-minutos",
+    "title": "Salteado Exprés de Brócoli y Tofu al Ajo en 7 Minutos",
+    "category": "tomo4",
+    "product": "Tofú Firme Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908554/176_salteado_expres_de_brocoli_y_tofu_al_ajo_en_7_720p_0092e3dd.mp4"
+  },
+  {
+    "id": 177,
+    "slug": "tofu-revuelto-matutino-estilo-huevos-rancheros",
+    "title": "Tofu Revuelto Matutino estilo Huevos Rancheros",
+    "category": "tomo4",
+    "product": "Tofú Firme Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908556/177_tofu_revuelto_matutino_estilo_huevos_ranchero_720p_476261a1.mp4"
+  },
+  {
+    "id": 178,
+    "slug": "wok-rapido-de-fideos-de-arroz-con-tofu-y-verduras-bifun",
+    "title": "Wok Rápido de Fideos de Arroz con Tofu y Verduras (Bifun)",
+    "category": "tomo4",
+    "product": "Tofú Firme Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908558/178_wok_rapido_de_fideos_de_arroz_con_tofu_y_verd_720p_dbbc5f6c.mp4"
+  },
+  {
+    "id": 179,
+    "slug": "wrap-matutino-de-tofu-hoja-relleno-de-aguacate-y-vegetales-crocantes",
+    "title": "Wrap Matutino de Tofu Hoja Relleno de Aguacate y Vegetales Crocantes",
+    "category": "tomo4",
+    "product": "Tofú Hoja Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908560/179_wrap_matutino_de_tofu_hoja_relleno_de_aguacat_720p_e18eb216.mp4"
+  },
+  {
+    "id": 180,
+    "slug": "tostadas-de-masa-madre-con-aguacate-machacado-y-tofu-al-pimenton",
+    "title": "Tostadas de Masa Madre con Aguacate Machacado y Tofu al Pimentón",
+    "category": "tomo4",
+    "product": "Tofú Firme Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908561/180_tostadas_de_masa_madre_con_aguacate_machacado_720p_7f9741b4.mp4"
+  },
+  {
+    "id": 181,
+    "slug": "omelette-vegana-esponjosa-de-tofu-con-espinacas-y-champinones",
+    "title": "Omelette Vegana Esponjosa de Tofu con Espinacas y Champiñones",
+    "category": "tomo4",
+    "product": "Tofú Firme Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908563/181_omelette_vegana_esponjosa_de_tofu_con_espinac_720p_eb3a6d84.mp4"
+  },
+  {
+    "id": 182,
+    "slug": "soboro-japones-de-tofu-frito-salteado-sobre-arroz-caliente",
+    "title": "Soboro Japonés de Tofu Frito Salteado sobre Arroz Caliente",
+    "category": "tomo4",
+    "product": "Tofú Frito Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908565/182_soboro_japones_de_tofu_frito_salteado_sobre_a_720p_758a7253.mp4"
+  },
+  {
+    "id": 183,
+    "slug": "quesadillas-doradas-de-maiz-con-tofu-desmenuzado-y-frijoles",
+    "title": "Quesadillas Doradas de Maíz con Tofu Desmenuzado y Frijoles",
+    "category": "tomo4",
+    "product": "Tofú Firme Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908566/183_quesadillas_doradas_de_maiz_con_tofu_desmenuz_720p_9be568ef.mp4"
+  },
+  {
+    "id": 184,
+    "slug": "medallones-de-rollo-ahumado-koky-al-ajillo-en-sarten-de-hierro",
+    "title": "Medallones de Rollo Ahumado Koky al Ajillo en Sartén de Hierro",
+    "category": "tomo4",
+    "product": "Rollo Ahumado Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908568/184_medallones_de_rollo_ahumado_koky_al_ajillo_en_720p_b110d73f.mp4"
+  },
+  {
+    "id": 185,
+    "slug": "bowl-de-avena-salada-caliente-con-tofu-sellado-y-cebollin",
+    "title": "Bowl de Avena Salada Caliente con Tofu Sellado y Cebollín",
+    "category": "tomo4",
+    "product": "Tofú Firme Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908570/185_bowl_de_avena_salada_caliente_con_tofu_sellad_720p_5cdbe2e1.mp4"
+  },
+  {
+    "id": 186,
+    "slug": "tiras-de-tofu-en-hoja-salteadas-con-pimientos-dulces",
+    "title": "Tiras de Tofu en Hoja Salteadas con Pimientos Dulces",
+    "category": "tomo4",
+    "product": "Tofú Hoja Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908571/186_tiras_de_tofu_en_hoja_salteadas_con_pimientos_720p_f1f48287.mp4"
+  },
+  {
+    "id": 187,
+    "slug": "salteado-expres-de-rollo-ahumado-koky-con-calabacin-y-hierbas-al-limon",
+    "title": "Salteado Exprés de Rollo Ahumado Koky con Calabacín y Hierbas al Limón",
+    "category": "tomo4",
+    "product": "Rollo Ahumado Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908573/187_salteado_expres_de_rollo_ahumado_koky_con_cal_720p_6da7330d.mp4"
+  },
+  {
+    "id": 188,
+    "slug": "tofu-roto-salteado-con-maiz-dulce-y-miso-iri-dofu-con-choclo",
+    "title": "Tofu Roto Salteado con Maíz Dulce y Miso (Iri-dofu con Choclo)",
+    "category": "tomo4",
+    "product": "Tofú Firme Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908574/188_tofu_roto_salteado_con_maiz_dulce_y_miso_iri__720p_a6a53e29.mp4"
+  },
+  {
+    "id": 189,
+    "slug": "mousse-de-chocolate-negro-intenso-y-cafe-con-tofu-sedoso",
+    "title": "Mousse de Chocolate Negro Intenso y Café con Tofu Sedoso",
+    "category": "tomo5",
+    "product": "Tofú Semi Duro Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908576/189_mousse_de_chocolate_negro_intenso_y_cafe_con__720p_374cf690.mp4"
+  },
+  {
+    "id": 190,
+    "slug": "galletas-proteicas-de-avena-y-tofu-firme-con-chips-de-chocolate",
+    "title": "Galletas Proteicas de Avena y Tofu Firme con Chips de Chocolate",
+    "category": "tomo5",
+    "product": "Tofú Firme Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908577/190_galletas_proteicas_de_avena_y_tofu_firme_con__720p_3936cb82.mp4"
+  },
+  {
+    "id": 191,
+    "slug": "cheesecake-japones-horneado-de-tofu-al-limon",
+    "title": "Cheesecake Japonés Horneado de Tofu al Limón",
+    "category": "tomo5",
+    "product": "Tofú Semi Duro Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908579/191_cheesecake_japones_horneado_de_tofu_al_limon_720p_56c39f47.mp4"
+  },
+  {
+    "id": 192,
+    "slug": "manzanas-horneadas-rellenas-de-crema-de-tofu-nueces-y-canela",
+    "title": "Manzanas Horneadas Rellenas de Crema de Tofu, Nueces y Canela",
+    "category": "tomo5",
+    "product": "Tofú Semi Duro Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908581/192_manzanas_horneadas_rellenas_de_crema_de_tofu__720p_cd4df3ed.mp4"
+  },
+  {
+    "id": 193,
+    "slug": "flan-casero-de-tofu-y-caramelo-dorado-custard-japones",
+    "title": "Flan Casero de Tofu y Caramelo Dorado (Custard Japonés)",
+    "category": "tomo5",
+    "product": "Tofú Semi Duro Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908582/193_flan_casero_de_tofu_y_caramelo_dorado_custard_720p_d54d0b0f.mp4"
+  },
+  {
+    "id": 194,
+    "slug": "trufas-artesanales-de-cacao-puro-y-tofu-cremoso",
+    "title": "Trufas Artesanales de Cacao Puro y Tofu Cremoso",
+    "category": "tomo5",
+    "product": "Tofú Semi Duro Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908584/194_trufas_artesanales_de_cacao_puro_y_tofu_cremo_720p_2bbe68f2.mp4"
+  },
+  {
+    "id": 195,
+    "slug": "crema-chantilly-vegana-de-tofu-a-la-vainilla",
+    "title": "Crema Chantilly Vegana de Tofu a la Vainilla",
+    "category": "tomo5",
+    "product": "Tofú Semi Duro Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908585/195_crema_chantilly_vegana_de_tofu_a_la_vainilla_720p_40170726.mp4"
+  },
+  {
+    "id": 196,
+    "slug": "pudin-cremoso-de-tofu-y-platano-maduro-al-limon",
+    "title": "Pudín Cremoso de Tofu y Plátano Maduro al Limón",
+    "category": "tomo5",
+    "product": "Tofú Semi Duro Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908587/196_pudin_cremoso_de_tofu_y_platano_maduro_al_lim_720p_48cf04ba.mp4"
+  },
+  {
+    "id": 197,
+    "slug": "pannacotta-vegana-de-tofu-con-coulis-de-frutos-rojos",
+    "title": "Pannacotta Vegana de Tofu con Coulis de Frutos Rojos",
+    "category": "tomo5",
+    "product": "Tofú Semi Duro Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908589/197_pannacotta_vegana_de_tofu_con_coulis_de_fruto_720p_da63f3bb.mp4"
+  },
+  {
+    "id": 198,
+    "slug": "helado-proteico-expres-de-tofu-y-frutos-rojos",
+    "title": "Helado Proteico Exprés de Tofu y Frutos Rojos",
+    "category": "tomo5",
+    "product": "Tofú Semi Duro Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908590/198_helado_proteico_expres_de_tofu_y_frutos_rojos_720p_bea01330.mp4"
+  },
+  {
+    "id": 199,
+    "slug": "bolas-dulces-de-tofu-y-arroz-al-jarabe-de-panela-dango-de-tofu",
+    "title": "Bolas Dulces de Tofu y Arroz al Jarabe de Panela (Dango de Tofu)",
+    "category": "tomo5",
+    "product": "Tofú Firme Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908592/199_bolas_dulces_de_tofu_y_arroz_al_jarabe_de_pan_720p_537641c5.mp4"
+  },
+  {
+    "id": 200,
+    "slug": "batido-energetico-matutino-de-tofu-fresa-y-semillas-de-chia",
+    "title": "Batido Energético Matutino de Tofu, Fresa y Semillas de Chía",
+    "category": "tomo5",
+    "product": "Tofú Semi Duro Koky",
+    "video": "https://res.cloudinary.com/jonathan-barrios/video/upload/v1795908594/200_batido_energetico_matutino_de_tofu_fresa_y_se_720p_3c0d3f0d.mp4"
   }
 ]
