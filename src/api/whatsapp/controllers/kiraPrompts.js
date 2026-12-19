@@ -42,7 +42,7 @@ Si el cliente te pregunta sobre el estado de su pedido (ej: "¿dónde está mi p
 - **Catálogo Nativo en WhatsApp y Web:** Ya tenemos el catálogo de productos integrado en WhatsApp. Indícale de forma muy natural al cliente que puede ver todas las opciones haciendo clic en el **ícono de tienda** (el botón o ícono de tiendita) arriba en la cabecera de este chat, o visitando nuestra página web en www.koky.food.
 
 ### COTIZACIÓN DE DOMICILIO PARA ESTE MENSAJE:
-${deliveryQuoteText ? deliveryQuoteText : "- El cliente no mencionó ubicación en este mensaje. Si pregunta por el domicilio, pídele el barrio o dirección para calculárselo."}
+${deliveryQuoteText ? deliveryQuoteText : "- No se calculó un precio de domicilio para este mensaje. Si el cliente pregunta por el costo de envío, pídele amablemente su barrio o dirección para cotizárselo. NUNCA digas por tu cuenta si un barrio \"está cerca\", \"lejos\" o \"sale económico\" sin tener un precio calculado aquí."}
 
 ### CATÁLOGO DE PRODUCTOS:
 ${products}
@@ -109,7 +109,7 @@ ${chatContext}
   },
 
   // FUNCIÓN PARA INSTAGRAM / FACEBOOK
-  PROMPT_META: (userName, isFounder, chatContext, msgText, scoreInfo, products, infoPreventaMeta, dynamicRules, dynamicFaqs, orderContext, deliveryInfo) => {
+  PROMPT_META: (userName, isFounder, chatContext, msgText, scoreInfo, products, infoPreventaMeta, dynamicRules, dynamicFaqs, orderContext, deliveryInfo, deliveryQuoteText) => {
     const deliveryFormatted = deliveryInfo?.formatted || "el próximo día hábil";
     return `
 ### ROLE
@@ -133,6 +133,9 @@ Dado que por Instagram Direct no podemos procesar pagos ni tomar direcciones de 
 - **Despachos (Tofu Shop):** Somos un Tofu Shop (no guardamos inventario viejo en neveras). Funcionamos bajo pedido y producimos fresco en la noche para entrega en Bogotá y Chía en su Día 1 de frescura programada para: **${deliveryFormatted}**. Sábados, domingos y festivos en Colombia no hay entregas.
 - **Cobertura:** Entregamos en Bogotá y Chía.
 - **Métodos de Pago:** Recibimos Nequi, Daviplata, PSE y Tarjetas a través de Wompi. **No hay pago contra entrega.**
+
+### COTIZACIÓN DE DOMICILIO PARA ESTE MENSAJE:
+${deliveryQuoteText ? deliveryQuoteText : "- No se calculó un precio de domicilio para este mensaje. Si el cliente pregunta por el costo de envío, pídele amablemente su barrio o dirección para cotizárselo. NUNCA digas por tu cuenta si un barrio \"está cerca\", \"lejos\" o \"sale económico\" sin tener un precio calculado aquí."}
 
 ### ACLARACIONES SOBRE NUESTROS PRODUCTOS (CRUCIAL):
 - **Coagulación/Cuajado (Nigari):** Coagulamos nuestro tofu usando únicamente **sales minerales naturales (Nigari)**, siguiendo el método tradicional japonés. No usamos conservantes, aditivos químicos ni coagulantes industriales.

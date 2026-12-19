@@ -2597,7 +2597,9 @@ module.exports = {
                   const sharedLoc = message?.location
                     ? { lat: message.location.latitude, lon: message.location.longitude, name: message.location.name, address: message.location.address }
                     : null;
-                  const chatQuote = await quoteForChat(rawText, sharedLoc);
+                  const lastBotMsg = [...history].reverse().find((h) => h.sender !== from)?.message || "";
+                  const askedForLocation = /\b(barrio|direcci[oó]n|ubicaci[oó]n|sector|d[oó]nde\s+est[aá]s|d[oó]nde\s+vives|en\s+qu[eé]\s+zona)\b/i.test(lastBotMsg);
+                  const chatQuote = await quoteForChat(rawText, sharedLoc, { askedForLocation });
                   deliveryQuoteText = buildQuotePromptText(chatQuote, deliveryInfo?.formatted);
 
                   // Si el mensaje contiene una dirección identificable (calle, carrera, número o geocodificada),
@@ -3412,6 +3414,16 @@ module.exports = {
               const orderContextMeta = await getOrderContextForUser(from, user);
               const deliveryInfoMeta = calculateNextDeliveryDate();
 
+              let deliveryQuoteTextMeta = "";
+              try {
+                const lastBotMsgMeta = [...history].reverse().find((h) => h.sender !== from)?.message || "";
+                const askedForLocationMeta = /\b(barrio|direcci[oó]n|ubicaci[oó]n|sector|d[oó]nde\s+est[aá]s|d[oó]nde\s+vives|en\s+qu[eé]\s+zona)\b/i.test(lastBotMsgMeta);
+                const chatQuoteMeta = await quoteForChat(rawText, null, { askedForLocation: askedForLocationMeta });
+                deliveryQuoteTextMeta = buildQuotePromptText(chatQuoteMeta, deliveryInfoMeta?.formatted);
+              } catch (qMetaErr) {
+                console.error("⚠️ Error en cotización previa de Kira (Meta):", qMetaErr.message);
+              }
+
               const systemPrompt = KiraPrompts.PROMPT_META(
                 user.username,
                 user.is_founder,
@@ -3423,7 +3435,8 @@ module.exports = {
                 rulesStr,
                 faqsStr,
                 orderContextMeta,
-                deliveryInfoMeta
+                deliveryInfoMeta,
+                deliveryQuoteTextMeta
               );
 
               const result = await generateContentWithRetry(systemPrompt);

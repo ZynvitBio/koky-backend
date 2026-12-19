@@ -15,7 +15,9 @@ const BOUNDS = { south: 4.44, north: 4.95, west: -74.26, east: -73.98 };
 // Distancia máxima (km) a un barrio conocido para usar su tarifa como respaldo
 const MAX_NEAREST_KM = 4;
 const QUOTE_CACHE_TTL_MS = 10 * 60 * 1000;
+const GEOCODE_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 const quoteCache = new Map();
+const geocodeCache = new Map();
 
 const ZONES = ZONES_DATA.zones;
 
@@ -154,16 +156,152 @@ function detectAddress(text) {
   return tail.trim();
 }
 
+// ---------- Detección de barrio/lugar libre (fallback para barrios fuera del JSON) ----------
+const SHIPPING_INTENT_RE = /\b(envio|envios|domicilio|domicilios|despacho|despachos|entrega|entregas|entregan|entregar|llegan|llegar|cubren|cobertura|enviar|mandan|mandar|llevan|llevar)\b/;
+const NO_LOCATION_REPLY_RE = /\b(hola|buenas|buenos|gracias|tofu|leche|soya|yuba|nata|bloque|bloques|precio|cuanto|vale|cuesta|wompi|nequi|daviplata|pse|efectivo|quiero|pedir|pedido|catalogo|receta|recetas|congelar|dura|conserva)\b/;
+
+const TRAILING_NOISE_WORDS = new Set([
+  "cuanto", "vale", "cuesta", "cobran", "sale", "cobrarian", "saldria", "seria",
+  "es", "son", "por", "favor", "porfa", "porfis", "gracias", "mil", "muchas",
+  "hoy", "manana", "lunes", "martes", "miercoles", "jueves", "viernes", "sabado", "domingo",
+  "el", "la", "los", "las", "de", "del", "al", "a", "en", "para", "hasta", "hasra", "hacia",
+  "y", "o", "pero", "si", "no", "que", "como", "cuando", "donde",
+  "hacen", "tienen", "hay", "envio", "envios", "domicilio", "domicilios", "despacho",
+  "entrega", "entregas", "entregan", "llegan", "cubren", "pedido", "tofu", "leche", "soya",
+  "bogota", "colombia", "aprox", "aproximado", "aproximadamente", "mas", "menos", "plis", "please",
+]);
+
+const GENERIC_NON_PLACE_WORDS = new Set([
+  ...TRAILING_NOISE_WORDS,
+  "tarde", "noche", "madrugada", "dia", "dias", "semana", "semanas", "mes", "ano",
+  "hora", "horas", "horario", "horarios", "tiempo", "fecha", "fechas", "fin", "fines",
+  "festivo", "festivos", "proximo", "proxima", "siguiente", "mismo", "misma",
+  "casa", "oficina", "apartamento", "apto", "trabajo", "porteria", "edificio", "conjunto", "puerta",
+  "aca", "aqui", "alla", "ahi", "ok", "okay", "listo", "dale", "claro", "bueno", "bien",
+  "hola", "buenas", "buenos", "tardes", "noches", "saludos",
+  "costo", "costos", "precio", "precios", "valor", "tarifa", "tarifas", "gratis", "fijo",
+  "direccion", "ubicacion", "barrio", "sector", "zona", "localidad", "ciudad", "municipio",
+  "mi", "tu", "su", "nos", "me", "te", "se", "un", "una", "unos", "unas", "este", "esta", "ese", "esa",
+  "norte", "sur", "centro", "oriente", "occidente", "todo", "toda", "todos", "todas",
+  "cualquier", "algun", "alguna", "otro", "otra", "tambien", "solo", "ya",
+  "cual", "cuales", "quien", "quienes", "tarda", "demora", "demoran", "llega", "llegar",
+  "efectivo", "contraentrega", "contra", "wompi", "nequi", "daviplata", "pse", "tarjeta", "pago", "pagar",
+  "quiero", "quisiera", "gustaria", "necesito", "saber", "preguntar", "consultar", "ver",
+  "oos", "pra", "hsta", "asta",
+]);
+
+function cleanBarrioCandidate(raw) {
+  let s = normalize(raw);
+  if (!s) return null;
+
+  // Quitar prefijos conversacionales / preposiciones sueltas al inicio
+  s = s
+    .replace(/^(?:hola|buenas|buenos\s+dias|buenas\s+tardes|buenas\s+noches)\s+/, "")
+    .replace(/^(?:vivo|estoy|ubicad[oa]|queda|es|mi\s+barrio\s+es|mi\s+sector\s+es)\s+/, "")
+    .replace(/^(?:hasta|hasra|hsta|asta|hacia|para|pra|al|a|en|por|de|del)\s+/, "")
+    .replace(/^(?:el\s+|la\s+)?(?:barrio|sector|zona)\s+(?:de\s+|del\s+)?/, "")
+    .trim();
+
+  // Recortar palabras de relleno al final (ej: "prado veraniego por favor" -> "prado veraniego")
+  const tokens = s.split(" ").filter(Boolean);
+  while (tokens.length > 0 && TRAILING_NOISE_WORDS.has(tokens[tokens.length - 1])) {
+    tokens.pop();
+  }
+  while (tokens.length > 0 && (tokens[0] === "a" || tokens[0] === "al" || tokens[0] === "en" || tokens[0] === "de" || tokens[0] === "del" || tokens[0] === "por" || tokens[0] === "para" || tokens[0] === "hasta" || tokens[0] === "hasra")) {
+    tokens.shift();
+  }
+
+  if (tokens.length === 0 || tokens.length > 4) return null;
+  const candidate = tokens.join(" ");
+  if (candidate.length < 3) return null;
+  if (/^\d+$/.test(candidate)) return null;
+  // Si todas las palabras son genéricas/no-lugares, descartar
+  if (tokens.every((t) => GENERIC_NON_PLACE_WORDS.has(t) || t.length <= 1)) return null;
+  return candidate;
+}
+
+/**
+ * Extrae un posible nombre de barrio/lugar no incluido en delivery-zones.json.
+ * Funciona tanto si el cliente pregunta por domicilio en el primer mensaje
+ * ("costos de envio hasra toberin") como si responde con el barrio tras pregunta de Kira.
+ */
+function extractBarrioCandidate(text, askedForLocation = false) {
+  const clean = normalize(text);
+  if (!clean || clean.length > 220) return null;
+
+  const hasShipping = SHIPPING_INTENT_RE.test(clean);
+
+  // 1. Mención explícita de "barrio X" o "sector X"
+  const explicitBarrio = clean.match(/\b(?:barrio|sector)\s+(?:de\s+|del\s+)?([a-z0-9]+(?:\s+[a-z0-9]+){0,3})/);
+  if (explicitBarrio) {
+    const c = cleanBarrioCandidate(explicitBarrio[1]);
+    if (c) return c;
+  }
+
+  // 2. Mención explícita de ubicación ("vivo en X", "estoy en X", "queda en X")
+  const livingMatch = clean.match(/\b(?:vivo|estoy|ubicad[oa]|queda)\s+(?:en|por)\s+(?:el\s+barrio\s+|el\s+sector\s+|barrio\s+|sector\s+)?([a-z0-9]+(?:\s+[a-z0-9]+){0,3})/);
+  if (livingMatch) {
+    const c = cleanBarrioCandidate(livingMatch[1]);
+    if (c) return c;
+  }
+
+  // 3. Pregunta de envío/domicilio con destino ("envio hasta toberin", "domicilio a prado veraniego", "llegan a bella suiza")
+  const destAfterShipping = clean.match(
+    /\b(?:envio|envios|domicilio|domicilios|despacho|despachos|entrega|entregas|entregan|entregar|llegan|llegar|cubren|enviar|llevar|mandar)\s+(?:hasta|hasra|hsta|asta|hacia|para|pra|a|al|en|por)\s+(?:el\s+barrio\s+|el\s+sector\s+|barrio\s+|sector\s+)?([a-z0-9]+(?:\s+[a-z0-9]+){0,3})/
+  );
+  if (destAfterShipping) {
+    const c = cleanBarrioCandidate(destAfterShipping[1]);
+    if (c) return c;
+  }
+
+  // 4. Destino antes de la pregunta de envío ("para toberin cuanto vale el domicilio", "en prado veraniego hacen envios")
+  if (hasShipping) {
+    const destBeforeQuestion = clean.match(
+      /\b(?:para|pra|hasta|hasra|hsta|hacia|en)\s+(?:el\s+barrio\s+|el\s+sector\s+|barrio\s+|sector\s+)?([a-z0-9]+(?:\s+[a-z0-9]+){0,3})\s+(?:cuanto|hacen|tienen|hay|llegan|entregan|cuesta|vale|cobran|sale|es|envian|mandan|cubren)/
+    );
+    if (destBeforeQuestion) {
+      const c = cleanBarrioCandidate(destBeforeQuestion[1]);
+      if (c) return c;
+    }
+
+    // Respaldo: si pregunta por envío/domicilio y hay una preposición de destino en la frase
+    const prepTail = clean.match(/\b(?:hasta|hasra|hsta|asta|hacia|para|pra)\s+([a-z0-9]+(?:\s+[a-z0-9]+){0,3})$/);
+    if (prepTail) {
+      const c = cleanBarrioCandidate(prepTail[1]);
+      if (c) return c;
+    }
+  }
+
+  // 5. Respuesta corta justo después de que Kira pidió barrio/ubicación/dirección
+  if (askedForLocation) {
+    const words = clean.split(" ").filter(Boolean);
+    if (words.length >= 1 && words.length <= 6 && !NO_LOCATION_REPLY_RE.test(clean)) {
+      const c = cleanBarrioCandidate(clean);
+      if (c) return c;
+    }
+  }
+
+  return null;
+}
+
 // ---------- Google Geocoding ----------
-async function geocodeAddress(address) {
+const KNOWN_OTHER_CITIES_RE = /\b(medellin|cali|barranquilla|cartagena|bucaramanga|pereira|manizales|ibague|villavicencio|cucuta|santa marta|tunja|zipaquira|tocancipa|sopo|madrid|facatativa|fusagasuga|girardot|armenia|pasto|neiva|popayan|monteria|valledupar|sincelejo|envigado|sabaneta|bello|itagui)\b/;
+
+async function geocodeAddress(address, { allowBarrio = false } = {}) {
   const apiKey = process.env.G_MAPS_BACKEND_KEY || process.env.G_MAPS_KEY;
   if (!apiKey) {
     throw new Error("Ni G_MAPS_BACKEND_KEY ni G_MAPS_KEY están configuradas.");
   }
 
+  const cacheKey = `${allowBarrio ? "b" : "a"}:${normalize(address)}`;
+  const cached = geocodeCache.get(cacheKey);
+  if (cached && Date.now() - cached.at < GEOCODE_CACHE_TTL_MS) {
+    return cached.value;
+  }
+
   let queryAddress = address;
-  const lower = address.toLowerCase();
-  const hasCity = lower.includes("bogota") || lower.includes("bogotá") || lower.includes("chía") || lower.includes("chia") || lower.includes("cota") || lower.includes("cajica") || lower.includes("cajicá") || lower.includes("calera") || lower.includes("soacha");
+  const lower = normalize(address);
+  const hasCity = /\b(bogota|chia|cota|cajica|calera|soacha|mosquera|funza)\b/.test(lower) || KNOWN_OTHER_CITIES_RE.test(lower);
   if (!hasCity) {
     queryAddress = `${address}, Bogotá, Colombia`;
   } else if (!lower.includes("colombia")) {
@@ -171,6 +309,7 @@ async function geocodeAddress(address) {
   }
 
   const response = await axios.get("https://maps.googleapis.com/maps/api/geocode/json", {
+    timeout: 5000,
     params: {
       address: queryAddress,
       key: apiKey,
@@ -180,7 +319,9 @@ async function geocodeAddress(address) {
   });
 
   if (response.data.status === "ZERO_RESULTS") {
-    return { success: false, reason: "NOT_FOUND" };
+    const res = { success: false, reason: "NOT_FOUND" };
+    geocodeCache.set(cacheKey, { value: res, at: Date.now() });
+    return res;
   }
 
   if (response.data.status !== "OK") {
@@ -189,19 +330,31 @@ async function geocodeAddress(address) {
   }
 
   const result = response.data.results[0];
-  // Si Google solo devolvió la ciudad/departamento/país (no encontró la dirección), NO es una ubicación válida:
+  // Si Google solo devolvió la ciudad/departamento/país (no encontró la dirección/barrio), NO es una ubicación válida:
   // usar el centro de Bogotá daría un precio de domicilio equivocado.
-  const coarseTypes = ["locality", "political", "administrative_area_level_1", "administrative_area_level_2", "country", "colloquial_area"];
-  if ((result.types || []).every((t) => coarseTypes.includes(t))) {
-    return { success: false, reason: "TOO_GENERIC" };
+  const coarseTypes = allowBarrio
+    ? ["locality", "political", "administrative_area_level_1", "administrative_area_level_2", "country"]
+    : ["locality", "political", "administrative_area_level_1", "administrative_area_level_2", "country", "colloquial_area"];
+  const fmtNorm = normalize(result.formatted_address);
+  if (
+    (result.types || []).every((t) => coarseTypes.includes(t)) ||
+    (allowBarrio && (fmtNorm === "bogota colombia" || fmtNorm === "bogota bogota colombia"))
+  ) {
+    const res = { success: false, reason: "TOO_GENERIC" };
+    geocodeCache.set(cacheKey, { value: res, at: Date.now() });
+    return res;
   }
 
   const { lat, lng } = result.geometry.location;
   if (!isInCoverage(lat, lng)) {
-    return { success: false, reason: "OUT_OF_COVERAGE", lat, lng, formattedAddress: result.formatted_address };
+    const res = { success: false, reason: "OUT_OF_COVERAGE", lat, lng, formattedAddress: result.formatted_address };
+    geocodeCache.set(cacheKey, { value: res, at: Date.now() });
+    return res;
   }
 
-  return { success: true, lat, lng, formattedAddress: result.formatted_address };
+  const res = { success: true, lat, lng, formattedAddress: result.formatted_address };
+  geocodeCache.set(cacheKey, { value: res, at: Date.now() });
+  return res;
 }
 
 // ---------- Cabify ----------
@@ -297,9 +450,10 @@ async function quoteByCoords(lat, lon, label) {
  * Cotización aproximada para Kira a partir del mensaje del cliente.
  * @param {string} text  Mensaje del cliente
  * @param {{lat:number, lon:number, name?:string, address?:string}} [location] Ubicación compartida por WhatsApp
+ * @param {{askedForLocation?:boolean}} [options] Contexto opcional (si Kira acaba de pedir barrio/dirección)
  * @returns {Promise<object|null>} null si el mensaje no menciona ubicación
  */
-async function quoteForChat(text, location) {
+async function quoteForChat(text, location, options = {}) {
   if (location && location.lat && location.lon) {
     const label = location.address || location.name || "la ubicación que compartió";
     return quoteByCoords(location.lat, location.lon, label);
@@ -337,6 +491,32 @@ async function quoteForChat(text, location) {
 
   const mention = detectZoneMention(text);
   if (mention) return quoteFromMention(mention);
+
+  // Fallback automático: si mencionó un barrio que no está en delivery-zones.json,
+  // geocodificarlo con Google Maps y cotizar por coordenadas (Cabify -> sector más cercano).
+  const candidate = extractBarrioCandidate(text, Boolean(options.askedForLocation));
+  if (candidate) {
+    try {
+      const geo = await geocodeAddress(candidate, { allowBarrio: true });
+      if (geo.success) {
+        const coordsQuote = await quoteByCoords(geo.lat, geo.lng, candidate);
+        if (coordsQuote.type === "exact") {
+          return { ...coordsQuote, type: "barrio_geo", label: candidate };
+        }
+        if (geo.formattedAddress) {
+          const fmtMention = detectZoneMention(geo.formattedAddress);
+          if (fmtMention) {
+            return { ...quoteFromMention(fmtMention), label: candidate };
+          }
+        }
+      } else if (geo.reason === "OUT_OF_COVERAGE") {
+        return { type: "out_of_coverage", label: candidate };
+      }
+    } catch (err) {
+      console.error(`❌ Error geocodificando barrio "${candidate}":`, err.message);
+    }
+  }
+
   return null;
 }
 
@@ -367,6 +547,8 @@ function buildQuotePromptText(quote, deliveryFormatted) {
       return `- El cliente dio su dirección/ubicación (${quote.label}). DOMICILIO APROXIMADO: ${formatCOP(quote.price)}${when}. Dilo de inmediato con "aprox." (la tarifa es dinámica y puede variar un poco).`;
     case "barrio":
       return `- El cliente mencionó "${quote.label}" (sector ${quote.zone.label}). DOMICILIO APROXIMADO: ${formatCOP(quote.price)}. Dilo de inmediato con "aprox.". Si quiere el valor exacto, puede pasarte la dirección (opcional).`;
+    case "barrio_geo":
+      return `- El cliente mencionó el barrio/sector "${quote.label}". DOMICILIO APROXIMADO: ${formatCOP(quote.price)}${when}. Dilo de inmediato con "aprox." (el valor exacto se confirma al ingresar la dirección en el pedido).`;
     case "localidad":
       return `- El cliente solo mencionó la localidad "${quote.label}". DOMICILIO APROXIMADO: ${formatCOP(quote.price)} (promedio de la localidad). Da UN SOLO precio: "alrededor de ${formatCOP(quote.price)} aprox.". Ofrece, sin exigirlo, afinarlo si te dice el barrio o la dirección. NO listes barrios.`;
     case "out_of_coverage":
@@ -435,6 +617,7 @@ module.exports = {
   zoneCenter,
   detectZoneMention,
   detectAddress,
+  extractBarrioCandidate,
   geocodeAddress,
   getCabifyPrice,
   findNearestZone,

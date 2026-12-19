@@ -24,6 +24,41 @@
           ],
           "lat": 4.734,
           "lon": -74.0612
+        },
+        {
+          "name": "Pasadena",
+          "lat": 4.6926,
+          "lon": -74.0585
+        },
+        {
+          "name": "Alhambra",
+          "lat": 4.7005,
+          "lon": -74.0566
+        },
+        {
+          "name": "Batán",
+          "lat": 4.7068,
+          "lon": -74.0574
+        },
+        {
+          "name": "Prado Veraniego",
+          "lat": 4.7186,
+          "lon": -74.0545
+        },
+        {
+          "name": "Morato",
+          "lat": 4.6927,
+          "lon": -74.0728
+        },
+        {
+          "name": "Ilarco",
+          "lat": 4.6968,
+          "lon": -74.0672
+        },
+        {
+          "name": "Puente Largo",
+          "lat": 4.6948,
+          "lon": -74.0628
         }
       ]
     },
@@ -50,6 +85,46 @@
           "name": "Mazurén",
           "lat": 4.7399,
           "lon": -74.0671
+        },
+        {
+          "name": "Iberia",
+          "lat": 4.7244,
+          "lon": -74.0614
+        },
+        {
+          "name": "Gratamira",
+          "lat": 4.7316,
+          "lon": -74.0724
+        },
+        {
+          "name": "Villa del Prado",
+          "lat": 4.7565,
+          "lon": -74.0507
+        },
+        {
+          "name": "Victoria Norte",
+          "lat": 4.7346,
+          "lon": -74.0493
+        },
+        {
+          "name": "Cantalejo",
+          "lat": 4.7495,
+          "lon": -74.0528
+        },
+        {
+          "name": "Mirandela",
+          "lat": 4.7634,
+          "lon": -74.0472
+        },
+        {
+          "name": "Nueva Zelandia",
+          "lat": 4.7575,
+          "lon": -74.0478
+        },
+        {
+          "name": "Portales del Norte",
+          "lat": 4.7501,
+          "lon": -74.0605
         }
       ]
     },
@@ -142,6 +217,36 @@
           "name": "Unicentro",
           "lat": 4.6947,
           "lon": -74.0441
+        },
+        {
+          "name": "Santa Paula",
+          "lat": 4.6897,
+          "lon": -74.0442
+        },
+        {
+          "name": "San Patricio",
+          "lat": 4.6915,
+          "lon": -74.0497
+        },
+        {
+          "name": "Navarra",
+          "lat": 4.6929,
+          "lon": -74.0537
+        },
+        {
+          "name": "Santa Ana",
+          "lat": 4.6916,
+          "lon": -74.0315
+        },
+        {
+          "name": "Usaquén Centro",
+          "lat": 4.6952,
+          "lon": -74.031
+        },
+        {
+          "name": "Molinos Norte",
+          "lat": 4.6892,
+          "lon": -74.0378
         }
       ]
     },
@@ -161,6 +266,36 @@
           "strict": true,
           "lat": 4.7211,
           "lon": -74.0376
+        },
+        {
+          "name": "Bella Suiza",
+          "lat": 4.7055,
+          "lon": -74.0318
+        },
+        {
+          "name": "La Calleja",
+          "lat": 4.7069,
+          "lon": -74.0488
+        },
+        {
+          "name": "Cedro Bolívar",
+          "lat": 4.7292,
+          "lon": -74.0419
+        },
+        {
+          "name": "Cedro Golf",
+          "lat": 4.7267,
+          "lon": -74.0355
+        },
+        {
+          "name": "Las Margaritas",
+          "lat": 4.7313,
+          "lon": -74.0472
+        },
+        {
+          "name": "Barrancas",
+          "lat": 4.7341,
+          "lon": -74.0273
         }
       ]
     },
@@ -179,6 +314,32 @@
           "name": "Servitá",
           "lat": 4.756,
           "lon": -74.0294
+        },
+        {
+          "name": "Toberín",
+          "lat": 4.748,
+          "lon": -74.0415
+        },
+        {
+          "name": "Orquídeas",
+          "lat": 4.7435,
+          "lon": -74.0422
+        },
+        {
+          "name": "Verbenal",
+          "lat": 4.7632,
+          "lon": -74.0332
+        },
+        {
+          "name": "Santa Teresa",
+          "strict": true,
+          "lat": 4.7493,
+          "lon": -74.0297
+        },
+        {
+          "name": "San Antonio Norte",
+          "lat": 4.7618,
+          "lon": -74.0389
         }
       ]
     },
@@ -221,6 +382,21 @@
           "name": "Metrópolis",
           "lat": 4.7066,
           "lon": -74.1024
+        },
+        {
+          "name": "Normandía",
+          "lat": 4.6746,
+          "lon": -74.1066
+        },
+        {
+          "name": "Villa Luz",
+          "lat": 4.6876,
+          "lon": -74.1016
+        },
+        {
+          "name": "Santa María del Lago",
+          "lat": 4.6962,
+          "lon": -74.0933
         }
       ]
     },
@@ -333,6 +509,11 @@
           "strict": true,
           "lat": 4.6791,
           "lon": -74.1364
+        },
+        {
+          "name": "La Felicidad",
+          "lat": 4.6552,
+          "lon": -74.1297
         }
       ]
     },
@@ -549,6 +730,40 @@
           ],
           "lat": 4.6768,
           "lon": -74.0483
+        },
+        {
+          "name": "Antiguo Country",
+          "lat": 4.6695,
+          "lon": -74.0535
+        },
+        {
+          "name": "La Cabrera",
+          "lat": 4.6688,
+          "lon": -74.0483
+        },
+        {
+          "name": "El Retiro",
+          "strict": true,
+          "lat": 4.6665,
+          "lon": -74.0548
+        },
+        {
+          "name": "Rosales",
+          "aliases": [
+            "Los Rosales"
+          ],
+          "lat": 4.6562,
+          "lon": -74.0516
+        },
+        {
+          "name": "Quinta Camacho",
+          "lat": 4.6566,
+          "lon": -74.0604
+        },
+        {
+          "name": "Chapinero Norte",
+          "lat": 4.6602,
+          "lon": -74.0585
         }
       ]
     },
@@ -567,6 +782,16 @@
           "name": "Chapinero Alto",
           "lat": 4.6323,
           "lon": -74.0633
+        },
+        {
+          "name": "Pardo Rubio",
+          "lat": 4.6396,
+          "lon": -74.0598
+        },
+        {
+          "name": "Marly",
+          "lat": 4.6378,
+          "lon": -74.0653
         }
       ]
     },
@@ -590,6 +815,40 @@
           "name": "La Soledad",
           "lat": 4.6311,
           "lon": -74.0729
+        },
+        {
+          "name": "Nicolás de Federmán",
+          "aliases": [
+            "Federmán"
+          ],
+          "lat": 4.6484,
+          "lon": -74.0825
+        },
+        {
+          "name": "Pablo VI",
+          "lat": 4.6527,
+          "lon": -74.0872
+        },
+        {
+          "name": "La Esmeralda",
+          "lat": 4.6476,
+          "lon": -74.0894
+        },
+        {
+          "name": "El Campín",
+          "aliases": [
+            "Campín"
+          ],
+          "lat": 4.6464,
+          "lon": -74.0774
+        },
+        {
+          "name": "Park Way",
+          "aliases": [
+            "Parkway"
+          ],
+          "lat": 4.6272,
+          "lon": -74.0748
         }
       ]
     },
