@@ -200,7 +200,7 @@ async function syncInstagramPostsFromMeta(strapi, force = false) {
     const mediaList = [];
     let nextUrl = `https://graph.facebook.com/v21.0/${igUserId}/media?fields=id,caption,media_type,timestamp,permalink&limit=100&access_token=${token}`;
     let pageCount = 0;
-    while (nextUrl && pageCount < 3) {
+    while (nextUrl && pageCount < 5) {
       const res = await axios.get(nextUrl, { timeout: 12000 });
       if (Array.isArray(res.data?.data)) {
         mediaList.push(...res.data.data);
