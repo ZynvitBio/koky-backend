@@ -145,7 +145,8 @@ module.exports = {
 
               if (newStatus === "PREPARING") {
                 const rawAddress = data.shipping_address !== undefined ? data.shipping_address : state.shippingAddress;
-                const cleanAddress = sanitizeTemplateText(rawAddress, "tu dirección registrada");
+                const rawNotes = data.shipping_notes !== undefined ? data.shipping_notes : state.shippingNotes;
+                const cleanAddress = buildFullCustomerAddress(rawAddress, rawNotes);
 
                 try {
                   strapi.log.info(`[Lifecycle Order] Estado cambió a PREPARING. Enviando plantilla confirmacion_pedido_logistica a ${to} (dir: ${cleanAddress})...`);
@@ -543,4 +544,30 @@ async function sendWhatsAppTemplate(phone_number_id, token, to, templateName, bo
     );
     throw err;
   }
+}
+
+/**
+ * Combina shipping_address + shipping_notes (torre, apto, conjunto, portería) para mostrar la dirección completa
+ * en confirmacion_pedido_logistica, eliminando etiquetas internas entre corchetes ([...]) y evitando duplicados.
+ */
+function buildFullCustomerAddress(rawAddress, rawNotes) {
+  const baseAddress = sanitizeTemplateText(rawAddress, "tu dirección registrada");
+  const strippedInternalTags = String(rawNotes || "")
+    .replace(/\[[^\]]*\]/g, " ")
+    .replace(/^[\s\-|:]+|[\s\-|:]+$/g, "");
+  const cleanNotes = sanitizeTemplateText(strippedInternalTags, "");
+
+  if (!cleanNotes) {
+    return baseAddress;
+  }
+
+  const normAddr = baseAddress.toLowerCase();
+  const normNotes = cleanNotes.toLowerCase();
+  const notesWithoutLabel = normNotes.replace(/^apto\/torre:\s*/i, "").trim();
+
+  if (normAddr.includes(normNotes) || (notesWithoutLabel && normAddr.includes(notesWithoutLabel))) {
+    return baseAddress;
+  }
+
+  return sanitizeTemplateText(`${baseAddress} - ${cleanNotes}`, baseAddress);
 }
