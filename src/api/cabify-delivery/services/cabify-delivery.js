@@ -273,12 +273,23 @@ function calculateDeliveryDate(createdAtDate) {
   const bogotaDate = new Date(year, month, day, hour);
   const dayOfWeek = bogotaDate.getDay(); // 0 = Dom, 1 = Lun, ...
 
+  const KOKY_VACATION_DATES = new Set([
+    '2026-12-31',
+    '2027-01-01',
+    '2027-01-02',
+    '2027-01-03',
+    '2027-01-04',
+    '2027-01-05',
+    '2027-01-06',
+  ]);
+
   const isHoliday = (dateToCheck) => {
     const y = dateToCheck.getFullYear();
     const holidays = getColombianHolidays(y);
     const m = String(dateToCheck.getMonth() + 1).padStart(2, '0');
     const d = String(dateToCheck.getDate()).padStart(2, '0');
-    return holidays.has(`${y}-${m}-${d}`);
+    const dateStr = `${y}-${m}-${d}`;
+    return holidays.has(dateStr) || KOKY_VACATION_DATES.has(dateStr);
   };
 
   const isWeekend = (dateToCheck) => {

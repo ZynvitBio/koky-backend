@@ -508,6 +508,16 @@ function getColombianHolidays(year) {
   return holidays;
 }
 
+const KOKY_VACATION_DATES = new Set([
+  "2026-12-31",
+  "2027-01-01",
+  "2027-01-02",
+  "2027-01-03",
+  "2027-01-04",
+  "2027-01-05",
+  "2027-01-06",
+]);
+
 function calculateNextDeliveryDate(baseDate = new Date()) {
   const bogotaDateStr = baseDate.toLocaleString("en-US", {
     timeZone: "America/Bogota",
@@ -525,7 +535,7 @@ function calculateNextDeliveryDate(baseDate = new Date()) {
     const day = String(d.getDate()).padStart(2, "0");
     const dateStr = `${y}-${m}-${day}`;
     const holidays = getColombianHolidays(y);
-    return holidays.has(dateStr);
+    return holidays.has(dateStr) || KOKY_VACATION_DATES.has(dateStr);
   };
 
   let targetDate = new Date(bogotaDate);
@@ -569,10 +579,14 @@ function calculateNextDeliveryDate(baseDate = new Date()) {
   const mm = String(targetDate.getMonth() + 1).padStart(2, "0");
   const dd = String(targetDate.getDate()).padStart(2, "0");
 
+  const isoDate = `${yyyy}-${mm}-${dd}`;
+  const isVacationWindow = isoDate === "2027-01-07";
+
   return {
-    isoDate: `${yyyy}-${mm}-${dd}`,
+    isoDate,
     formatted: `${dayName} ${dayNum} de ${monthName}`,
-    dayName: dayName
+    dayName: dayName,
+    isVacationWindow,
   };
 }
 

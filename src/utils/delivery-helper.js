@@ -77,8 +77,19 @@ function getColombianHolidays(year) {
   return holidays;
 }
 
+// Días de vacaciones de Koky (sin entregas ni producción; retomamos el 7 de enero de 2027)
+const KOKY_VACATION_DATES = new Set([
+  '2026-12-31',
+  '2027-01-01',
+  '2027-01-02',
+  '2027-01-03',
+  '2027-01-04',
+  '2027-01-05',
+  '2027-01-06',
+]);
+
 /**
- * Retorna true si una fecha corresponde a fin de semana (sábado o domingo) o festivo en Colombia.
+ * Retorna true si una fecha corresponde a fin de semana (sábado o domingo), festivo en Colombia o vacaciones de Koky.
  */
 function isWeekendOrHoliday(dateObj) {
   const dayOfWeek = dateObj.getDay();
@@ -90,7 +101,7 @@ function isWeekendOrHoliday(dateObj) {
   const m = String(dateObj.getMonth() + 1).padStart(2, '0');
   const d = String(dateObj.getDate()).padStart(2, '0');
   const dateStr = `${year}-${m}-${d}`;
-  return holidays.has(dateStr);
+  return holidays.has(dateStr) || KOKY_VACATION_DATES.has(dateStr);
 }
 
 /**
@@ -173,9 +184,11 @@ function getDeliverySchedule(dateInput) {
     productionNight = 'mañana por la noche';
     deliveryDay = `pasado mañana (${deliveryDayName})`;
   } else {
-    // Pedidos en fin de semana, festivo o con puente
+    // Pedidos en fin de semana, festivo, puente o vacaciones
     if (prodDate.getDate() === todayMidnight.getDate() && prodDate.getMonth() === todayMidnight.getMonth()) {
       productionNight = 'esta misma noche';
+    } else if (diffDays > 6) {
+      productionNight = `el ${prodDayName} ${prodDate.getDate()} de ${monthNames[prodDate.getMonth()]} por la noche`;
     } else {
       productionNight = `el ${prodDayName} por la noche`;
     }

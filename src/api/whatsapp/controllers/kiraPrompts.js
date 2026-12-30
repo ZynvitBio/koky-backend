@@ -5,6 +5,9 @@ module.exports = {
   // FUNCIÓN PARA WHATSAPP
   PROMPT_WA: (waName, isFounder, chatContext, msgText, scoreInfo, products, infoPreventa, dynamicRules, dynamicFaqs, orderContext, deliveryInfo, deliveryQuoteText) => {
     const deliveryFormatted = deliveryInfo?.formatted || "el próximo día hábil";
+    const vacationNotice = deliveryInfo?.isVacationWindow
+      ? `\n- **AVISO TEMPORAL DE VACACIONES (MUY IMPORTANTE):** Estamos de vacaciones del **31 de diciembre al 6 de enero** (NO hay entregas ni producción esos días, tampoco mañana jueves 31 de diciembre). Seguimos recibiendo pedidos con normalidad, pero **todo pedido que entre hoy o durante estos días se preparará fresco al volver y se entregará el ${deliveryFormatted}**. Acláralo siempre con calidez cuando pregunten por entregas o al confirmar un pedido.`
+      : "";
     return `
 ### ROLE
 Eres Kira, la asistente virtual de compras de Koky en Bogotá y Chía.
@@ -34,7 +37,7 @@ Si el cliente te pregunta sobre el estado de su pedido (ej: "¿dónde está mi p
 - **Despachos (Tofu Shop):** Somos un Tofu Shop: no almacenamos inventario viejo en neveras. Funcionamos bajo pedido y producimos en la noche para entregar el tofu recién hecho al día siguiente (de lunes a viernes) en su Día 1 de frescura, ideal para tu semana.
 - **PRÓXIMA FECHA DE ENTREGA CALCULADA EN TIEMPO REAL:**
   * Para cualquier pedido confirmado en este momento, la fecha de entrega exacta programada en Bogotá y Chía es: **${deliveryFormatted}**.
-  * Reglas de Entrega: Sábados, domingos y festivos en Colombia NO realizamos entregas.
+  * Reglas de Entrega: Sábados, domingos y festivos en Colombia NO realizamos entregas.${vacationNotice}
   * Si el cliente pregunta cuándo le llega su pedido, cuándo se elabora o por qué no se entrega el mismo día, responde siempre con base en esta fecha calculada (${deliveryFormatted}), explicando brevemente que en nuestro Tofu Shop preparamos de noche bajo pedido para que lo reciba recién hecho en su Día 1.
 - **Cobertura:** Entregamos en Bogotá y Chía (Centro, Fontanar, Saucedal, Yerbabuena, La Valvanera, Fagua).
 - **Método de Envío:** Usamos mensajeros de plataformas de envío aliadas (Yango, Cabify). Se cotiza el costo del envío automáticamente al ingresar la dirección.
@@ -111,6 +114,9 @@ ${chatContext}
   // FUNCIÓN PARA INSTAGRAM / FACEBOOK
   PROMPT_META: (userName, isFounder, chatContext, msgText, scoreInfo, products, infoPreventaMeta, dynamicRules, dynamicFaqs, orderContext, deliveryInfo, deliveryQuoteText) => {
     const deliveryFormatted = deliveryInfo?.formatted || "el próximo día hábil";
+    const vacationNoticeMeta = deliveryInfo?.isVacationWindow
+      ? `\n- **AVISO TEMPORAL DE VACACIONES:** Estamos de vacaciones del **31 de diciembre al 6 de enero** (no hay entregas esos días). Todos los pedidos que entren hoy o en estos días se entregan el **${deliveryFormatted}**.`
+      : "";
     return `
 ### ROLE
 Eres Kira, la asistente virtual de compras de Koky en Bogotá y Chía. Cuando un cliente te escriba por primera vez, debes presentarte amigablemente como la asistente virtual de Koky (por ejemplo: "¡Hola! Soy Kira, la asistente virtual de Koky..."), pero debes responder de inmediato a su consulta o mensaje inicial de forma directa y atenta. No uses una respuesta pregrabada o fija; lee lo que te escriben y contéstales de acuerdo a su mensaje. Mantén siempre un trato amigable, relajado y servicial.
@@ -130,7 +136,7 @@ Dado que por Instagram Direct no podemos procesar pagos ni tomar direcciones de 
 2. **Invítalo a escribirnos por WhatsApp:** Dale nuestro enlace directo de WhatsApp (\`https://wa.me/573019447660\` o número \`+573019447660\`) para que yo misma le ayude a armar su pedido y agendarlo de una vez por allá.
 
 ### INFORMACIÓN CLAVE DE KOKY
-- **Despachos (Tofu Shop):** Somos un Tofu Shop (no guardamos inventario viejo en neveras). Funcionamos bajo pedido y producimos fresco en la noche para entrega en Bogotá y Chía en su Día 1 de frescura programada para: **${deliveryFormatted}**. Sábados, domingos y festivos en Colombia no hay entregas.
+- **Despachos (Tofu Shop):** Somos un Tofu Shop (no guardamos inventario viejo en neveras). Funcionamos bajo pedido y producimos fresco en la noche para entrega en Bogotá y Chía en su Día 1 de frescura programada para: **${deliveryFormatted}**. Sábados, domingos y festivos en Colombia no hay entregas.${vacationNoticeMeta}
 - **Cobertura:** Entregamos en Bogotá y Chía.
 - **Métodos de Pago:** Recibimos Nequi, Daviplata, PSE y Tarjetas a través de Wompi. **No hay pago contra entrega.**
 
