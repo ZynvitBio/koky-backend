@@ -1,97 +1,185 @@
 // @ts-nocheck
 "use strict";
 
+const { getDeliverySchedule } = require("../../../utils/delivery-helper");
+
+const TOFU_SEMIDURO_UNITS_PER_BLOCK = 3;
+const TOFU_SEMIDURO_UNIT_WEIGHT_KG = 0.6; // 600g por unidad
+
+function normalizeText(value) {
+  return String(value || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim();
+}
+
+function isTofuSemiduroItem(item) {
+  if (!item) return false;
+  const sku = String(item.sku || "").toUpperCase().trim();
+  const slug = normalizeText(item.slug);
+  const name = normalizeText(item.name);
+
+  if (sku === "TOFU-BLAN-001") return true;
+  if (slug.includes("firme") || name.includes("firme")) return false;
+  return (
+    slug.includes("semiduro") ||
+    slug.includes("tofu-blando") ||
+    name.includes("semiduro") ||
+    name.includes("semi duro") ||
+    name.includes("tofu blando")
+  );
+}
+
+function calculateDefaultDeliveryDate(now = new Date()) {
+  const schedule = getDeliverySchedule(now);
+  return schedule.deliveryDateStr;
+}
+
 module.exports = {
   /**
    * Obtiene el resumen de producción para una fecha de entrega específica.
+   * Filtra estrictamente órdenes PAGAS (payment_status = APPROVED) y no canceladas,
+   * calcula Tofu Semiduro en bloques de 3 unidades, y devuelve el listado de órdenes
+   * para visualizarlas/excluirlas desde KokyAdmin.
    */
   async getSummary(ctx) {
     try {
       let { date } = ctx.query;
 
       if (!date) {
-        // Calcular por defecto el próximo día de entrega
         date = calculateDefaultDeliveryDate(new Date());
       }
 
-      // Buscar órdenes del día
-      const orders = await strapi.documents("api::order.order").findMany({
-        filters: {
+      // 1. Buscar únicamente órdenes PAGAS y NO CANCELADAS para la fecha de entrega
+      const orders = await strapi.db.query("api::order.order").findMany({
+        where: {
           delivery_date: date,
+          payment_status: "APPROVED",
+          order_status: { $ne: "CANCELLED" },
         },
+        orderBy: { id: "asc" },
       });
 
-      const totals = {};
-      let ordersCount = orders.length;
+      // 2. Precargar catálogo de productos para enriquecer SKU / slug / presentación sin N+1 queries
+      const catalogProducts = await strapi.db.query("api::product.product").findMany({
+        limit: 200,
+      });
+      const productsById = new Map();
+      const productsBySlug = new Map();
+      for (const prod of catalogProducts) {
+        if (prod.id != null) productsById.set(Number(prod.id), prod);
+        if (prod.slug) productsBySlug.set(String(prod.slug).toLowerCase(), prod);
+      }
 
-      // Consolidar cantidades ordenadas (excluyendo items Express/Disponible Hoy)
+      const totals = {};
+      const ordersList = [];
+
+      // 3. Consolidar cantidades ordenadas (excluyendo items Express/Disponible Hoy)
       for (const order of orders) {
         let items = order.items;
         if (typeof items === "string") {
           try {
             items = JSON.parse(items);
           } catch (e) {
-            continue;
+            items = [];
           }
         }
-        if (!Array.isArray(items)) continue;
+        if (!Array.isArray(items)) items = [];
+
+        const normalizedItems = [];
 
         for (const item of items) {
-          if (!item.id) continue;
-          
-          // Omitimos productos comprados bajo la modalidad "Express" (Disponible Hoy), 
+          if (!item) continue;
+          const qty = Number(item.quantity) || 0;
+          if (qty <= 0) continue;
+
+          const dbProduct =
+            (item.id != null ? productsById.get(Number(item.id)) : null) ||
+            (item.slug ? productsBySlug.get(String(item.slug).toLowerCase()) : null) ||
+            null;
+
+          const resolvedId = dbProduct?.id ?? item.id ?? null;
+          const resolvedName = item.name || dbProduct?.name || "Producto";
+          const resolvedSku = dbProduct?.sku || item.sku || "SIN-SKU";
+          const resolvedSlug = dbProduct?.slug || item.slug || "";
+          const resolvedContent = Number(item.contentPerUnit ?? dbProduct?.contentPerUnit) || 0;
+          const resolvedUnit = item.unitAbbreviation || dbProduct?.unitAbbreviation || "";
+          const isExpress = item.availableToday === true;
+
+          const normalizedItem = {
+            id: resolvedId,
+            name: resolvedName,
+            sku: resolvedSku,
+            slug: resolvedSlug,
+            quantity: qty,
+            availableToday: isExpress,
+            contentPerUnit: resolvedContent,
+            unitAbbreviation: resolvedUnit,
+            isTofuFresco: isTofuSemiduroItem({
+              sku: resolvedSku,
+              slug: resolvedSlug,
+              name: resolvedName,
+            }),
+          };
+
+          normalizedItems.push(normalizedItem);
+
+          // Omitimos productos comprados bajo modalidad "Express" (Disponible Hoy),
           // ya que provienen de stock existente y no requieren producción nocturna.
-          if (item.availableToday === true) {
+          if (isExpress) {
             continue;
           }
 
-          if (!totals[item.id]) {
-            let realSku = "SIN-SKU";
-            try {
-              const product = await strapi.db.query("api::product.product").findOne({
-                where: { id: item.id }
-              });
-              if (product) {
-                realSku = product.sku || "SIN-SKU";
-              }
-            } catch (err) {
-              strapi.log.error(`Error buscando SKU del producto ${item.id}: ${err.message}`);
-            }
-
-            totals[item.id] = {
-              id: item.id,
-              name: item.name,
-              sku: realSku,
-              slug: item.slug,
-              contentPerUnit: Number(item.contentPerUnit) || 0,
-              unitAbbreviation: item.unitAbbreviation || "",
+          const key = resolvedId != null ? `id_${resolvedId}` : `name_${normalizeText(resolvedName)}`;
+          if (!totals[key]) {
+            totals[key] = {
+              id: resolvedId,
+              name: resolvedName,
+              sku: resolvedSku,
+              slug: resolvedSlug,
+              contentPerUnit: resolvedContent,
+              unitAbbreviation: resolvedUnit,
               quantityOrdered: 0,
             };
           }
-          totals[item.id].quantityOrdered += Number(item.quantity) || 0;
+          totals[key].quantityOrdered += qty;
         }
+
+        ordersList.push({
+          id: order.id,
+          documentId: order.documentId,
+          customer_name: order.customer_name || "Cliente",
+          whatsapp_id: order.whatsapp_id || "",
+          total_amount: Number(order.total_amount) || 0,
+          payment_status: order.payment_status,
+          order_status: order.order_status || "PENDING",
+          payment_method: order.payment_method || "",
+          createdAt: order.createdAt,
+          reconciled: Boolean(order.reconciled),
+          items: normalizedItems,
+        });
       }
 
-      // Convertir el mapa de totales a un array
       const productsSummary = Object.values(totals);
 
-      // Calcular detalles de láminas especiales para Tofu Fresco (SKU: TOFU-BLAN-001)
+      // 4. Calcular bloques de 3 unidades para Tofu Semiduro
       productsSummary.forEach((product) => {
-        if (product.sku === "TOFU-BLAN-001") {
+        if (isTofuSemiduroItem(product)) {
           const qty = product.quantityOrdered;
-          // Tofu Blando se vende en paquetes de 500g (0.5 kg)
-          const totalWeightKg = qty * 0.5;
-          // Las prensas producen láminas de 2 kg
-          const sheetsNeeded = Math.ceil(totalWeightKg / 2.0);
-          const totalProducedKg = sheetsNeeded * 2.0;
-          const leftoverKg = totalProducedKg - totalWeightKg;
-          // Unidades equivalentes de 500g sobrantes
-          const leftoverUnits = leftoverKg / 0.5;
+          const blocksNeeded = qty > 0 ? Math.ceil(qty / TOFU_SEMIDURO_UNITS_PER_BLOCK) : 0;
+          const producedUnits = blocksNeeded * TOFU_SEMIDURO_UNITS_PER_BLOCK;
+          const leftoverUnits = Math.max(0, producedUnits - qty);
+          const totalWeightKg = Number((qty * TOFU_SEMIDURO_UNIT_WEIGHT_KG).toFixed(2));
+          const leftoverWeightKg = Number((leftoverUnits * TOFU_SEMIDURO_UNIT_WEIGHT_KG).toFixed(2));
 
           product.isTofuFresco = true;
+          product.unitsPerBlock = TOFU_SEMIDURO_UNITS_PER_BLOCK;
+          product.blocksNeeded = blocksNeeded;
+          product.sheetsNeeded = blocksNeeded; // Alias de compatibilidad
+          product.producedUnits = producedUnits;
           product.totalWeightKg = totalWeightKg;
-          product.sheetsNeeded = sheetsNeeded;
-          product.leftoverWeightKg = leftoverKg;
+          product.leftoverWeightKg = leftoverWeightKg;
           product.leftoverUnits = leftoverUnits;
         }
       });
@@ -100,7 +188,8 @@ module.exports = {
         success: true,
         data: {
           deliveryDate: date,
-          ordersCount,
+          ordersCount: ordersList.length,
+          orders: ordersList,
           products: productsSummary,
         },
       };
@@ -112,11 +201,11 @@ module.exports = {
 
   /**
    * Reconcilia la producción real entregada por la cocina, actualiza el inventario en Strapi
-   * y añade los sobrantes de Tofu Fresco al inventario de Tofu Express.
+   * y añade los sobrantes de Tofu Semiduro al inventario de Tofu Express.
    */
   async reconcile(ctx) {
     try {
-      const { date, verifiedProducts } = ctx.request.body;
+      const { date, verifiedProducts, orderIds } = ctx.request.body;
 
       if (!date || !Array.isArray(verifiedProducts)) {
         throw new Error("Datos de reconciliación incompletos.");
@@ -125,6 +214,7 @@ module.exports = {
       strapi.log.info(`[Reconciliación] Iniciando proceso para la fecha: ${date}`);
 
       for (const item of verifiedProducts) {
+        if (item.id == null) continue;
         const products = await strapi.documents("api::product.product").findMany({
           filters: { id: item.id },
         });
@@ -140,32 +230,27 @@ module.exports = {
 
         let updateData = {};
 
-        if (product.sku === "TOFU-BLAN-001") {
-          // El Tofu Fresco regular ordenado se suma al stock general
+        if (isTofuSemiduroItem(product)) {
           const newStock = (product.stock || 0) + qtyExpected;
-          
-          // El excedente producido (sobrante de láminas) se inyecta directamente al stock express (disponible hoy)
           const leftoverUnits = Math.max(0, qtyReturned - qtyExpected);
           const newImmediateStock = (product.immediateDeliveryStock || 0) + leftoverUnits;
 
           updateData = {
             stock: newStock,
             immediateDeliveryStock: newImmediateStock,
-            availableToday: newImmediateStock > 0 // Habilitar la oferta en la web si hay stock express
+            availableToday: newImmediateStock > 0,
           };
 
           strapi.log.info(
             `[Reconciliación Tofu] Stock regular: ${product.stock} -> ${newStock}, Stock Express: ${product.immediateDeliveryStock} -> ${newImmediateStock}`
           );
         } else {
-          // Para otros productos, el stock se incrementa con la cantidad devuelta por cocina
           const newStock = (product.stock || 0) + qtyReturned;
           updateData = { stock: newStock };
 
           strapi.log.info(`[Reconciliación] Producto ${product.name} stock: ${product.stock} -> ${newStock}`);
         }
 
-        // Actualizar stock en la base de datos
         await strapi.documents("api::product.product").update({
           documentId: product.documentId,
           data: updateData,
@@ -175,16 +260,23 @@ module.exports = {
         });
       }
 
-      // Marcar las órdenes de este lote como reconciliadas
-      const orders = await strapi.documents("api::order.order").findMany({
-        filters: {
-          delivery_date: date,
-        },
+      // Marcar únicamente las órdenes pagas (y activas del lote si se enviaron orderIds) como reconciliadas
+      const whereOrders = {
+        delivery_date: date,
+        payment_status: "APPROVED",
+        order_status: { $ne: "CANCELLED" },
+      };
+      if (Array.isArray(orderIds) && orderIds.length > 0) {
+        whereOrders.id = { $in: orderIds.map((id) => Number(id)).filter((n) => !Number.isNaN(n)) };
+      }
+
+      const orders = await strapi.db.query("api::order.order").findMany({
+        where: whereOrders,
       });
 
       for (const order of orders) {
-        await strapi.documents("api::order.order").update({
-          documentId: order.documentId,
+        await strapi.db.query("api::order.order").update({
+          where: { id: order.id },
           data: { reconciled: true },
         });
       }
@@ -196,36 +288,3 @@ module.exports = {
     }
   },
 };
-
-/**
- * Calcula la fecha de entrega predeterminada (próximo día de despacho)
- */
-function calculateDefaultDeliveryDate(now) {
-  const date = new Date(now);
-  const hour = date.getHours();
-  const day = date.getDay(); // 0 = Dom, 1 = Lun, ..., 6 = Sáb
-
-  let deliveryDate = new Date(date);
-
-  if (day === 5) { // Viernes
-    deliveryDate.setDate(date.getDate() + 3);
-  } else if (day === 6) { // Sábado
-    deliveryDate.setDate(date.getDate() + 2);
-  } else if (day === 0) { // Domingo
-    deliveryDate.setDate(date.getDate() + 1);
-  } else { // Lunes a Jueves
-    if (hour < 18) { // Antes de las 6 PM
-      deliveryDate.setDate(date.getDate() + 1);
-    } else { // Después de las 6 PM
-      deliveryDate.setDate(date.getDate() + 2);
-      if (deliveryDate.getDay() === 6) { // Si cae sábado, mover al lunes
-        deliveryDate.setDate(deliveryDate.getDate() + 2);
-      }
-    }
-  }
-
-  const yyyy = deliveryDate.getFullYear();
-  const mm = String(deliveryDate.getMonth() + 1).padStart(2, '0');
-  const dd = String(deliveryDate.getDate()).padStart(2, '0');
-  return `${yyyy}-${mm}-${dd}`;
-}
