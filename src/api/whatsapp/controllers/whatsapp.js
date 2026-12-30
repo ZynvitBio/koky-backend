@@ -665,7 +665,8 @@ function shouldTakeoverHuman(msgText) {
     "quiero un humano",
     "necesito ayuda de una persona",
     "tengo una indicacion",
-    "solicitar reintegro"
+    "solicitar reintegro",
+    "solicitar reembolso"
   ];
 
   return explicitPhrases.some(phrase => {
@@ -696,6 +697,18 @@ function isRescheduleAcceptance(msgText) {
     .replace(/\s+/g, " ")
     .trim();
   return clean === "si recibir ese dia";
+}
+
+function isPartialDeliveryAcceptance(msgText) {
+  if (!msgText) return false;
+  const clean = String(msgText)
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^\w\s]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  return clean === "recibir ese dia";
 }
 
 function isRecipeRequest(msgText) {
@@ -2439,6 +2452,13 @@ module.exports = {
                 systemInteractiveResponse = reschedMsg;
                 isSystemInteractive = true;
                 await this.sendWhatsAppMessage(phone_number_id, from, reschedMsg);
+              } else if (!skipStateMachine && isKiraActive && isPartialDeliveryAcceptance(rawText)) {
+                const nextBiz = getNextBusinessDayInfo(new Date());
+                const customerGreeting = waName && waName !== "Cliente Koky" ? `, ${waName}` : "";
+                const partialMsg = `¡Muchas gracias por tu comprensión${customerGreeting}! Confirmado: te enviaremos el producto pendiente recién hecho ${nextBiz.formatted}, sin costo de envío. Te avisaremos en cuanto salga a despacho.`;
+                systemInteractiveResponse = partialMsg;
+                isSystemInteractive = true;
+                await this.sendWhatsAppMessage(phone_number_id, from, partialMsg);
               }
 
 
@@ -3624,12 +3644,19 @@ Devuelve ÚNICAMENTE el mensaje mejorado final. No incluyas explicaciones, no in
         );
       }
 
-      // Auto-completar siguiente día hábil dinámico si se envía reprogramacion_produccion_pedido sin fecha en parameters[2]
+      // Auto-completar siguiente día hábil dinámico si se envía reprogramacion_produccion_pedido o novedad_producto_entrega_reembolso sin fecha en parameters[2]
       if (templateName === 'reprogramacion_produccion_pedido') {
         const nextBiz = getNextBusinessDayInfo(new Date());
         parameters = [
           parameters[0] || 'Cliente',
           parameters[1] || String(orderId || ''),
+          parameters[2] || nextBiz.formatted,
+        ];
+      } else if (templateName === 'novedad_producto_entrega_reembolso') {
+        const nextBiz = getNextBusinessDayInfo(new Date());
+        parameters = [
+          parameters[0] || 'Cliente',
+          parameters[1] || 'un producto',
           parameters[2] || nextBiz.formatted,
         ];
       }
@@ -3662,6 +3689,9 @@ Devuelve ÚNICAMENTE el mensaje mejorado final. No incluyas explicaciones, no in
         } else if (templateName === 'reprogramacion_produccion_pedido') {
           const [cliente = 'Cliente', ordenId = '', fechaEntrega = getNextBusinessDayInfo(new Date()).formatted] = parameters;
           messageRecordText = `Aviso importante\n\nHola ${cliente}, te escribimos con total sinceridad sobre tu orden #${ordenId}.\n\nPor una causa externa ajena a nuestra cocina, hoy no pudimos sacar la producción con la frescura que mereces. Te ofrecemos una sincera disculpa.\n\nTú decides cómo prefieres que lo resolvamos: te entregamos tu pedido prioritario y recién hecho ${fechaEntrega}, o te hacemos el reintegro inmediato de tu dinero.\n\nSi no alcanzas a responder, lo reservamos para ese día.\n\n[🔘 ✅ Sí, recibir ese día] [🔘 Solicitar reintegro]`;
+        } else if (templateName === 'novedad_producto_entrega_reembolso') {
+          const [cliente = 'Cliente', producto = 'un producto', fechaEntrega = getNextBusinessDayInfo(new Date()).formatted] = parameters;
+          messageRecordText = `Importante sobre tu entrega\n\nHola ${cliente}, te escribimos desde Koky.\n\nTe avisamos con total sinceridad: tuvimos un imprevisto en producción con ${producto} de tu pedido y hoy no pudimos despachar esa parte con la frescura que mereces. Te ofrecemos una sincera disculpa.\n\nTú decides cómo prefieres que lo resolvamos:\n• Te hacemos la entrega recién hecha ${fechaEntrega} (sin costo de envío).\n• O te hacemos el reembolso inmediato del valor correspondiente.\n\nToca un botón abajo para coordinarlo de inmediato.\n\nAgradecemos mucho tu comprensión.\n\n[🔘 Recibir ese día] [🔘 Solicitar reembolso]`;
         } else if (templateName === 'orden_en_cocina' || templateName === 'pedido_en_cocina') {
           const [cliente = 'Cliente', ordenId = ''] = parameters;
           messageRecordText = `👨‍🍳 ¡Tu pedido va rumbo a la cocina!\n\nHola ${cliente}, ¡esperamos que estés muy bien! 👨‍🍳\n\nTe confirmamos que tu orden #${ordenId} ya se encuentra en manos de nuestro equipo en cocina para ser preparada fresca esta noche. 🥣\n\nMañana hacia el mediodía te avisaremos cuando tu pedido recién elaborado salga de cocina y se programe su despacho hacia tu dirección. ¡Muchas gracias por tu confianza!`;
