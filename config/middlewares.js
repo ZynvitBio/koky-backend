@@ -32,7 +32,17 @@ module.exports = [
   'strapi::cors',
   'strapi::poweredBy',
   'strapi::query',
-  'strapi::body',
+  {
+    name: 'strapi::body',
+    config: {
+      jsonLimit: '35mb',
+      formLimit: '35mb',
+      textLimit: '35mb',
+      formidable: {
+        maxFileSize: 35 * 1024 * 1024,
+      },
+    },
+  },
   'strapi::session',
   'strapi::favicon',
   'strapi::public',

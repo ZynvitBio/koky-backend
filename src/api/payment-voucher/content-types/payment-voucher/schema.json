@@ -1,0 +1,84 @@
+{
+  "kind": "collectionType",
+  "collectionName": "payment_vouchers",
+  "info": {
+    "singularName": "payment-voucher",
+    "pluralName": "payment-vouchers",
+    "displayName": "Payment Voucher",
+    "description": "Comprobantes de pago emitidos por Koky Food a proveedores"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "beneficiary_name": {
+      "type": "string",
+      "required": true
+    },
+    "beneficiary_nit": {
+      "type": "string"
+    },
+    "bank_name": {
+      "type": "string"
+    },
+    "destination_account": {
+      "type": "string"
+    },
+    "origin_account": {
+      "type": "string"
+    },
+    "operation_type": {
+      "type": "string",
+      "default": "Transferencia Enviada"
+    },
+    "status": {
+      "type": "string",
+      "default": "Exitosa"
+    },
+    "payment_date": {
+      "type": "string"
+    },
+    "payment_time": {
+      "type": "string"
+    },
+    "approval_number": {
+      "type": "string"
+    },
+    "invoices": {
+      "type": "json"
+    },
+    "total_amount": {
+      "type": "decimal"
+    },
+    "total_in_words": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "text"
+    },
+    "pdf_url": {
+      "type": "string"
+    },
+    "bank_support_url": {
+      "type": "string"
+    },
+    "pdf_file": {
+      "type": "media",
+      "multiple": false,
+      "required": false,
+      "allowedTypes": [
+        "files"
+      ]
+    },
+    "bank_support_file": {
+      "type": "media",
+      "multiple": false,
+      "required": false,
+      "allowedTypes": [
+        "images",
+        "files"
+      ]
+    }
+  }
+}
