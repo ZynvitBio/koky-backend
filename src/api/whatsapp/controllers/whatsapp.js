@@ -518,6 +518,29 @@ const KOKY_VACATION_DATES = new Set([
   "2027-01-06",
 ]);
 
+// Vacaciones de soporte humano (del 31 de dic. al 5 de ene.; el 6 de enero vuelve a la normalidad)
+const KOKY_SUPPORT_VACATION_DATES = new Set([
+  "2026-12-31",
+  "2027-01-01",
+  "2027-01-02",
+  "2027-01-03",
+  "2027-01-04",
+  "2027-01-05",
+]);
+
+function getBogotaDateKey(dateObj = new Date()) {
+  const colTimeStr = dateObj.toLocaleString("en-US", { timeZone: "America/Bogota" });
+  const colDate = new Date(colTimeStr);
+  const yyyy = colDate.getFullYear();
+  const mm = String(colDate.getMonth() + 1).padStart(2, "0");
+  const dd = String(colDate.getDate()).padStart(2, "0");
+  return `${yyyy}-${mm}-${dd}`;
+}
+
+function isSupportVacationDay(dateObj = new Date()) {
+  return KOKY_SUPPORT_VACATION_DATES.has(getBogotaDateKey(dateObj));
+}
+
 function calculateNextDeliveryDate(baseDate = new Date()) {
   const bogotaDateStr = baseDate.toLocaleString("en-US", {
     timeZone: "America/Bogota",
@@ -580,7 +603,9 @@ function calculateNextDeliveryDate(baseDate = new Date()) {
   const dd = String(targetDate.getDate()).padStart(2, "0");
 
   const isoDate = `${yyyy}-${mm}-${dd}`;
-  const isVacationWindow = isoDate === "2027-01-07";
+  const todayStr = getBogotaDateKey(baseDate);
+  // Aviso de vacaciones activo hasta el 5 de enero; el 6 de enero vuelve automáticamente a la normalidad para recibir pedidos del 7
+  const isVacationWindow = isoDate === "2027-01-07" && todayStr <= "2027-01-05";
 
   return {
     isoDate,
@@ -590,8 +615,8 @@ function calculateNextDeliveryDate(baseDate = new Date()) {
   };
 }
 
-function isWithinSupportHours() {
-  const now = new Date();
+function isWithinSupportHours(dateObj = new Date()) {
+  const now = dateObj instanceof Date ? dateObj : new Date(dateObj || Date.now());
   
   // Convertir fecha actual a la hora de Bogotá, Colombia (UTC-5)
   const colTimeStr = now.toLocaleString("en-US", { timeZone: "America/Bogota" });
@@ -610,8 +635,8 @@ function isWithinSupportHours() {
   // Obtener los festivos dinámicos para el año actual
   const holidays = getColombianHolidays(yyyy);
 
-  // Si es festivo en Colombia, no hay soporte humano disponible
-  if (holidays.has(dateKey)) {
+  // Si es festivo en Colombia o día de vacaciones de soporte (31 dic. al 5 ene.), no hay soporte humano en línea
+  if (holidays.has(dateKey) || KOKY_SUPPORT_VACATION_DATES.has(dateKey)) {
     return false;
   }
 
@@ -630,6 +655,9 @@ function isWithinSupportHours() {
 }
 
 function getTransferMessage() {
+  if (isSupportVacationDay()) {
+    return `¡Listo! En este momento nuestro equipo humano se encuentra en receso de vacaciones (del 31 de diciembre al 5 de enero). Intentaremos responderte lo antes posible si hay disponibilidad; de lo contrario, te atenderemos con mucho gusto a partir del miércoles 6 de enero. Recuerda que puedes seguir haciendo tu pedido normalmente para entrega el jueves 7 de enero. ¡Felices fiestas! 🥦`;
+  }
   const withinHours = isWithinSupportHours();
   return withinHours
     ? `¡Listo! Para darte la mejor respuesta, un compañero de nuestro equipo de carne y hueso revisará este chat de inmediato para ayudarte directamente. ¡Gracias por tu paciencia! 🥦`
