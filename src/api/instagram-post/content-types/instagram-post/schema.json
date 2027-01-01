@@ -46,6 +46,10 @@
     },
     "instagram_media_id": {
       "type": "string"
+    },
+    "auto_published": {
+      "type": "boolean",
+      "default": false
     }
   }
 }

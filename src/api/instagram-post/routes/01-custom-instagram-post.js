@@ -42,6 +42,16 @@ module.exports = {
         policies: [],
         middlewares: [],
       },
+    },
+    {
+      method: 'GET',
+      path: '/instagram-posts/auto-publish-preview',
+      handler: 'instagram-post.autoPublishPreview',
+      config: {
+        auth: false,
+        policies: [],
+        middlewares: [],
+      },
     }
   ],
 };
